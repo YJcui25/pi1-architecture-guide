@@ -1,0 +1,237 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>π₁ 多模态编码、Tokenizer 转换与向量序列排布</title>
+<style>body{margin:0;overflow:hidden;background:#F6F9FC;font-family:"PingFang SC","Hiragino Sans GB","STHeiti",-apple-system,sans-serif}svg{display:block;width:100vw;height:100vh}.mono{font-family:"SF Mono",Menlo,monospace}</style>
+<body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" role="img" aria-label="π₁ 多模态编码、Tokenizer 转换与向量序列排布"><desc>沿五条路径比较离散符号、视觉向量与连续控制信号。底部展示主干与生成专家之间如何共享上下文。</desc><defs>
+<filter id="shade" x="-10%" y="-15%" width="120%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#213A60" flood-opacity=".055"/></filter>
+<marker id="a52657D" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#52657D"/></marker>
+<marker id="a5046B9" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#5046B9"/></marker>
+<marker id="a304DA9" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#304DA9"/></marker>
+<marker id="a16824F" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#16824F"/></marker>
+<marker id="a007969" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#007969"/></marker>
+<marker id="aC62E58" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#C62E58"/></marker>
+<marker id="aAC5908" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#AC5908"/></marker>
+<marker id="a14253E" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#14253E"/></marker>
+<marker id="aFFFFFF" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#FFFFFF"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="960" rx="0" fill="#F6F9FC" stroke="none" stroke-width="1.3" />
+<path d="M46 42l7 -16" fill="none" stroke="#5046B9" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M56 42l7 -16" fill="none" stroke="#304DA9" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M66 42l7 -16" fill="none" stroke="#007969" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="94" y="40" text-anchor="start" font-weight="650" font-size="16" fill="#304DA9">PHYSICAL INTELLIGENCE    /    π₁    ·    模型原理图解</text>
+<rect x="1293" y="30" width="29" height="6" rx="3" fill="#D1DBEA" stroke="none" stroke-width="1.3" />
+<rect x="1328" y="30" width="29" height="6" rx="3" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="1363" y="30" width="29" height="6" rx="3" fill="#D1DBEA" stroke="none" stroke-width="1.3" />
+<rect x="1398" y="30" width="29" height="6" rx="3" fill="#D1DBEA" stroke="none" stroke-width="1.3" />
+<rect x="1433" y="30" width="29" height="6" rx="3" fill="#D1DBEA" stroke="none" stroke-width="1.3" />
+<text x="1556" y="40" text-anchor="end" font-weight="600" font-size="18" fill="#304DA9" class="mono">02 / 05</text>
+<text x="44" y="94" text-anchor="start" font-weight="680" font-size="36" fill="#14253E" data-max="1510">π₁ 多模态编码、Tokenizer 转换与向量序列排布</text>
+<path d="M44 918L1556 918" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="44" y="945" text-anchor="start" font-weight="500" font-size="15" fill="#52657D">π₁ 论文图 3、§3.1–3.3  ·  官网架构图  /  +4 s 为官网示例时点</text>
+<text x="1556" y="945" text-anchor="end" font-weight="600" font-size="15" fill="#304DA9">编码与表征</text>
+<text x="68" y="146" text-anchor="start" font-weight="620" font-size="20" fill="#52657D">原始输入与监督信号</text>
+<text x="459" y="146" text-anchor="start" font-weight="620" font-size="20" fill="#52657D">编码器 / Tokenizer</text>
+<text x="869" y="146" text-anchor="start" font-weight="620" font-size="20" fill="#52657D">向量序列</text>
+<text x="1300" y="146" text-anchor="start" font-weight="620" font-size="20" fill="#52657D">目标模块</text>
+<rect x="44" y="167" width="1512" height="91" rx="13" fill="#FFFFFF" stroke="#D8E2ED" stroke-width="1.3" />
+<rect x="62" y="188" width="49" height="49" rx="12" fill="#F0EFFF" stroke="none" stroke-width="1.3" />
+<g transform="translate(72 198) scale(0.91)">
+<path d="M2 8H22V26H2ZM22 14L31 9V25L22 20M7 13H12" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="128" y="206" text-anchor="start" font-weight="620" font-size="20" fill="#14253E" data-max="285">多视角图像流  ·  VIDEO</text>
+<text x="128" y="236" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="285">当前帧 + 前 5 帧，1 Hz</text>
+<text x="459" y="206" text-anchor="start" font-weight="620" font-size="20" fill="#14253E" data-max="333">定制 ViT-g/16  ·  从零训练</text>
+<text x="459" y="236" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="333">Patch 切分 → 线性投影 → ViT</text>
+<text x="982" y="206" text-anchor="start" font-weight="620" font-size="20" fill="#14253E" data-max="246">视觉 Patch 嵌入</text>
+<text x="982" y="236" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="246">连续向量 · 按视角与时间组织</text>
+<path d="M412 213L438 213" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a5046B9)"/>
+<path d="M816 213L842 213" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a5046B9)"/>
+<path d="M1237 213L1263 213" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a5046B9)"/>
+<rect x="1289" y="176" width="256" height="73" rx="10" fill="#F0EFFF" stroke="none" stroke-width="1.3" />
+<text x="1417" y="206" text-anchor="middle" font-weight="650" font-size="20" fill="#5046B9">8B 理解主干</text>
+<text x="1417" y="233" text-anchor="middle" font-weight="500" font-size="17" fill="#5046B9">视觉上下文</text>
+<rect x="867" y="191" width="12" height="12" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="882" y="191" width="12" height="12" rx="2" fill="#D9D5FA" stroke="none" stroke-width="1.3" />
+<rect x="897" y="191" width="12" height="12" rx="2" fill="#9892E8" stroke="none" stroke-width="1.3" />
+<rect x="912" y="191" width="12" height="12" rx="2" fill="#D9D5FA" stroke="none" stroke-width="1.3" />
+<rect x="927" y="191" width="12" height="12" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="942" y="191" width="12" height="12" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="867" y="206" width="12" height="12" rx="2" fill="#9892E8" stroke="none" stroke-width="1.3" />
+<rect x="882" y="206" width="12" height="12" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="897" y="206" width="12" height="12" rx="2" fill="#D9D5FA" stroke="none" stroke-width="1.3" />
+<rect x="912" y="206" width="12" height="12" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="927" y="206" width="12" height="12" rx="2" fill="#9892E8" stroke="none" stroke-width="1.3" />
+<rect x="942" y="206" width="12" height="12" rx="2" fill="#9892E8" stroke="none" stroke-width="1.3" />
+<rect x="867" y="221" width="12" height="12" rx="2" fill="#D9D5FA" stroke="none" stroke-width="1.3" />
+<rect x="882" y="221" width="12" height="12" rx="2" fill="#9892E8" stroke="none" stroke-width="1.3" />
+<rect x="897" y="221" width="12" height="12" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="912" y="221" width="12" height="12" rx="2" fill="#9892E8" stroke="none" stroke-width="1.3" />
+<rect x="927" y="221" width="12" height="12" rx="2" fill="#D9D5FA" stroke="none" stroke-width="1.3" />
+<rect x="942" y="221" width="12" height="12" rx="2" fill="#D9D5FA" stroke="none" stroke-width="1.3" />
+<rect x="44" y="269" width="1512" height="91" rx="13" fill="#FFFFFF" stroke="#D8E2ED" stroke-width="1.3" />
+<rect x="62" y="290" width="49" height="49" rx="12" fill="#F0EFFF" stroke="none" stroke-width="1.3" />
+<g transform="translate(72 300) scale(0.91)">
+<path d="M3 4H29V10M16 5V28M10 28H22M3 10V4" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="128" y="308" text-anchor="start" font-weight="620" font-size="20" fill="#14253E" data-max="285">指令 / 上下文 / 条件标签</text>
+<text x="128" y="338" text-anchor="start" font-weight="500" font-size="16" fill="#52657D" data-max="285">GOAL、&lt;plan&gt; / &lt;memory&gt; 等</text>
+<text x="459" y="308" text-anchor="start" font-weight="620" font-size="20" fill="#14253E" data-max="333">Qwen3 Text Tokenizer（示意）</text>
+<text x="459" y="338" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="333">文本切分 → 离散 Token ID</text>
+<text x="982" y="308" text-anchor="start" font-weight="620" font-size="20" fill="#14253E" data-max="246">词嵌入向量</text>
+<text x="982" y="338" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="246">离散 ID → Embedding</text>
+<path d="M412 315L438 315" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a5046B9)"/>
+<path d="M816 315L842 315" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a5046B9)"/>
+<path d="M1237 315L1263 315" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a5046B9)"/>
+<rect x="1289" y="278" width="256" height="73" rx="10" fill="#F0EFFF" stroke="none" stroke-width="1.3" />
+<text x="1417" y="308" text-anchor="middle" font-weight="650" font-size="20" fill="#5046B9">8B 理解主干</text>
+<text x="1417" y="335" text-anchor="middle" font-weight="500" font-size="17" fill="#5046B9">语言与条件</text>
+<rect x="868" y="292" width="9" height="10" rx="2" fill="#AEA8F3" stroke="none" stroke-width="1.3" />
+<rect x="868" y="304" width="9" height="10" rx="2" fill="#D8D6FF" stroke="none" stroke-width="1.3" />
+<rect x="868" y="316" width="9" height="10" rx="2" fill="#7269D5" stroke="none" stroke-width="1.3" />
+<rect x="868" y="328" width="9" height="10" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="881" y="292" width="9" height="10" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="881" y="304" width="9" height="10" rx="2" fill="#D8D6FF" stroke="none" stroke-width="1.3" />
+<rect x="881" y="316" width="9" height="10" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="881" y="328" width="9" height="10" rx="2" fill="#D8D6FF" stroke="none" stroke-width="1.3" />
+<rect x="894" y="292" width="9" height="10" rx="2" fill="#7269D5" stroke="none" stroke-width="1.3" />
+<rect x="894" y="304" width="9" height="10" rx="2" fill="#D8D6FF" stroke="none" stroke-width="1.3" />
+<rect x="894" y="316" width="9" height="10" rx="2" fill="#AEA8F3" stroke="none" stroke-width="1.3" />
+<rect x="894" y="328" width="9" height="10" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="907" y="292" width="9" height="10" rx="2" fill="#D8D6FF" stroke="none" stroke-width="1.3" />
+<rect x="907" y="304" width="9" height="10" rx="2" fill="#D8D6FF" stroke="none" stroke-width="1.3" />
+<rect x="907" y="316" width="9" height="10" rx="2" fill="#D8D6FF" stroke="none" stroke-width="1.3" />
+<rect x="907" y="328" width="9" height="10" rx="2" fill="#D8D6FF" stroke="none" stroke-width="1.3" />
+<rect x="920" y="292" width="9" height="10" rx="2" fill="#AEA8F3" stroke="none" stroke-width="1.3" />
+<rect x="920" y="304" width="9" height="10" rx="2" fill="#D8D6FF" stroke="none" stroke-width="1.3" />
+<rect x="920" y="316" width="9" height="10" rx="2" fill="#7269D5" stroke="none" stroke-width="1.3" />
+<rect x="920" y="328" width="9" height="10" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="933" y="292" width="9" height="10" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="933" y="304" width="9" height="10" rx="2" fill="#D8D6FF" stroke="none" stroke-width="1.3" />
+<rect x="933" y="316" width="9" height="10" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="933" y="328" width="9" height="10" rx="2" fill="#D8D6FF" stroke="none" stroke-width="1.3" />
+<rect x="946" y="292" width="9" height="10" rx="2" fill="#7269D5" stroke="none" stroke-width="1.3" />
+<rect x="946" y="304" width="9" height="10" rx="2" fill="#D8D6FF" stroke="none" stroke-width="1.3" />
+<rect x="946" y="316" width="9" height="10" rx="2" fill="#AEA8F3" stroke="none" stroke-width="1.3" />
+<rect x="946" y="328" width="9" height="10" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="44" y="371" width="1512" height="91" rx="13" fill="#FFFFFF" stroke="#D8E2ED" stroke-width="1.3" />
+<rect x="62" y="392" width="49" height="49" rx="12" fill="#F0EFFF" stroke="none" stroke-width="1.3" />
+<g transform="translate(72 402) scale(0.91)">
+<path d="M2 7H30V25H2ZM11 7V25M20 7V25" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="128" y="410" text-anchor="start" font-weight="620" font-size="20" fill="#14253E" data-max="285">离散动作监督  ·  VLM 侧</text>
+<text x="128" y="440" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="285">机器人动作序列</text>
+<text x="459" y="410" text-anchor="start" font-weight="620" font-size="20" fill="#14253E" data-max="333">动作离散化 → 词表映射</text>
+<text x="459" y="440" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="333">动作 Token 示例   −17, 142</text>
+<text x="982" y="410" text-anchor="start" font-weight="620" font-size="20" fill="#14253E" data-max="246">动作词嵌入</text>
+<text x="982" y="440" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="246">离散目标 · 自回归监督</text>
+<path d="M412 417L438 417" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a5046B9)"/>
+<path d="M816 417L842 417" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a5046B9)"/>
+<path d="M1237 417L1263 417" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a5046B9)"/>
+<rect x="1289" y="380" width="256" height="73" rx="10" fill="#F0EFFF" stroke="none" stroke-width="1.3" />
+<text x="1417" y="410" text-anchor="middle" font-weight="650" font-size="20" fill="#5046B9">8B 理解主干</text>
+<text x="1417" y="437" text-anchor="middle" font-weight="500" font-size="17" fill="#5046B9">学习动作表征</text>
+<rect x="868" y="394" width="9" height="10" rx="2" fill="#D8D6FF" stroke="none" stroke-width="1.3" />
+<rect x="868" y="406" width="9" height="10" rx="2" fill="#7269D5" stroke="none" stroke-width="1.3" />
+<rect x="868" y="418" width="9" height="10" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="868" y="430" width="9" height="10" rx="2" fill="#AEA8F3" stroke="none" stroke-width="1.3" />
+<rect x="881" y="394" width="9" height="10" rx="2" fill="#AEA8F3" stroke="none" stroke-width="1.3" />
+<rect x="881" y="406" width="9" height="10" rx="2" fill="#7269D5" stroke="none" stroke-width="1.3" />
+<rect x="881" y="418" width="9" height="10" rx="2" fill="#AEA8F3" stroke="none" stroke-width="1.3" />
+<rect x="881" y="430" width="9" height="10" rx="2" fill="#7269D5" stroke="none" stroke-width="1.3" />
+<rect x="894" y="394" width="9" height="10" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="894" y="406" width="9" height="10" rx="2" fill="#7269D5" stroke="none" stroke-width="1.3" />
+<rect x="894" y="418" width="9" height="10" rx="2" fill="#D8D6FF" stroke="none" stroke-width="1.3" />
+<rect x="894" y="430" width="9" height="10" rx="2" fill="#AEA8F3" stroke="none" stroke-width="1.3" />
+<rect x="907" y="394" width="9" height="10" rx="2" fill="#7269D5" stroke="none" stroke-width="1.3" />
+<rect x="907" y="406" width="9" height="10" rx="2" fill="#7269D5" stroke="none" stroke-width="1.3" />
+<rect x="907" y="418" width="9" height="10" rx="2" fill="#7269D5" stroke="none" stroke-width="1.3" />
+<rect x="907" y="430" width="9" height="10" rx="2" fill="#7269D5" stroke="none" stroke-width="1.3" />
+<rect x="920" y="394" width="9" height="10" rx="2" fill="#D8D6FF" stroke="none" stroke-width="1.3" />
+<rect x="920" y="406" width="9" height="10" rx="2" fill="#7269D5" stroke="none" stroke-width="1.3" />
+<rect x="920" y="418" width="9" height="10" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="920" y="430" width="9" height="10" rx="2" fill="#AEA8F3" stroke="none" stroke-width="1.3" />
+<rect x="933" y="394" width="9" height="10" rx="2" fill="#AEA8F3" stroke="none" stroke-width="1.3" />
+<rect x="933" y="406" width="9" height="10" rx="2" fill="#7269D5" stroke="none" stroke-width="1.3" />
+<rect x="933" y="418" width="9" height="10" rx="2" fill="#AEA8F3" stroke="none" stroke-width="1.3" />
+<rect x="933" y="430" width="9" height="10" rx="2" fill="#7269D5" stroke="none" stroke-width="1.3" />
+<rect x="946" y="394" width="9" height="10" rx="2" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="946" y="406" width="9" height="10" rx="2" fill="#7269D5" stroke="none" stroke-width="1.3" />
+<rect x="946" y="418" width="9" height="10" rx="2" fill="#D8D6FF" stroke="none" stroke-width="1.3" />
+<rect x="946" y="430" width="9" height="10" rx="2" fill="#AEA8F3" stroke="none" stroke-width="1.3" />
+<rect x="44" y="473" width="1512" height="91" rx="13" fill="#FFFFFF" stroke="#D8E2ED" stroke-width="1.3" />
+<rect x="62" y="494" width="49" height="49" rx="12" fill="#E4F7F3" stroke="none" stroke-width="1.3" />
+<g transform="translate(72 504) scale(0.91)">
+<path d="M1 17Q6 2 11 16T21 16T31 16M2 27H30" fill="none" stroke="#007969" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="128" y="512" text-anchor="start" font-weight="620" font-size="20" fill="#14253E" data-max="285">连续动作块  a′ ∈ ℝ<tspan dy="-7" font-size="13">T×d</tspan></text>
+<text x="128" y="542" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="285">高斯噪声 ε  +  Flow 时间步 t</text>
+<text x="459" y="512" text-anchor="start" font-weight="620" font-size="20" fill="#14253E" data-max="333">加噪与连续投影</text>
+<text x="459" y="542" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="333">时间条件通过 RMSNorm 注入</text>
+<text x="982" y="512" text-anchor="start" font-weight="620" font-size="20" fill="#14253E" data-max="246">加噪动作嵌入</text>
+<text x="982" y="542" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="246">连续向量 · 动作空间</text>
+<path d="M412 519L438 519" fill="none" stroke="#007969" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a007969)"/>
+<path d="M816 519L842 519" fill="none" stroke="#007969" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a007969)"/>
+<path d="M1237 519L1263 519" fill="none" stroke="#007969" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a007969)"/>
+<rect x="1289" y="482" width="256" height="73" rx="10" fill="#E4F7F3" stroke="none" stroke-width="1.3" />
+<text x="1417" y="512" text-anchor="middle" font-weight="650" font-size="20" fill="#007969">Generation Expert</text>
+<text x="1417" y="539" text-anchor="middle" font-weight="500" font-size="17" fill="#007969">连续动作生成</text>
+<path d="M865.0 519.0 L867.1 523.4 L869.1 527.5 L871.2 531.0 L873.3 533.9 L875.4 535.8 L877.4 536.9 L879.5 537.2 L881.6 536.7 L883.6 535.6 L885.7 534.2 L887.8 532.7 L889.9 531.2 L891.9 530.1 L894.0 529.4 L896.1 529.1 L898.1 529.3 L900.2 529.9 L902.3 530.6 L904.4 531.4 L906.4 531.9 L908.5 532.0 L910.6 531.5 L912.6 530.2 L914.7 528.1 L916.8 525.3 L918.9 521.7 L920.9 517.8 L923.0 513.5 L925.1 509.3 L927.1 505.4 L929.2 502.1 L931.3 499.5 L933.4 497.8 L935.4 497.1 L937.5 497.4 L939.6 498.4 L941.6 500.2 L943.7 502.3 L945.8 504.7 L947.9 507.0 L949.9 509.1 L952.0 510.7" fill="none" stroke="#007969" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M865.0 541.7 L867.1 542.1 L869.1 541.5 L871.2 539.9 L873.3 537.4 L875.4 534.1 L877.4 530.3 L879.5 526.3 L881.6 522.3 L883.6 518.5 L885.7 515.2 L887.8 512.6 L889.9 510.7 L891.9 509.5 L894.0 509.0 L896.1 509.1 L898.1 509.4 L900.2 509.9 L902.3 510.3 L904.4 510.4 L906.4 510.1 L908.5 509.3 L910.6 508.0 L912.6 506.3 L914.7 504.4 L916.8 502.5 L918.9 500.7 L920.9 499.4 L923.0 498.8 L925.1 499.0 L927.1 500.0 L929.2 502.0 L931.3 504.9 L933.4 508.5 L935.4 512.6 L937.5 516.9 L939.6 521.2 L941.6 525.3 L943.7 528.7 L945.8 531.5 L947.9 533.4 L949.9 534.5 L952.0 534.8" fill="none" stroke="#4BC6AE" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M865.0 519.0 L867.1 515.8 L869.1 512.2 L871.2 508.3 L873.3 504.6 L875.4 501.2 L877.4 498.4 L879.5 496.4 L881.6 495.3 L883.6 495.3 L885.7 496.2 L887.8 498.0 L889.9 500.5 L891.9 503.4 L894.0 506.6 L896.1 509.7 L898.1 512.6 L900.2 515.0 L902.3 516.8 L904.4 518.1 L906.4 518.8 L908.5 519.0 L910.6 519.0 L912.6 519.0 L914.7 519.1 L916.8 519.5 L918.9 520.5 L920.9 522.0 L923.0 524.1 L925.1 526.7 L927.1 529.7 L929.2 532.9 L931.3 536.0 L933.4 538.7 L935.4 540.9 L937.5 542.3 L939.6 542.8 L941.6 542.3 L943.7 540.8 L945.8 538.4 L947.9 535.3 L949.9 531.7 L952.0 527.9" fill="none" stroke="#304DA9" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="44" y="575" width="1512" height="91" rx="13" fill="#FFFFFF" stroke="#D8E2ED" stroke-width="1.3" />
+<rect x="62" y="596" width="49" height="49" rx="12" fill="#E4F7F3" stroke="none" stroke-width="1.3" />
+<g transform="translate(72 606) scale(0.91)">
+<path d="M2 9H26V29H2ZM7 4H31V24M11 15L18 19L11 23Z" fill="none" stroke="#007969" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="128" y="614" text-anchor="start" font-weight="620" font-size="20" fill="#14253E" data-max="285">未来多视角视频帧</text>
+<text x="128" y="644" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="285">观测之后的视频，示例至 +4 s</text>
+<text x="459" y="614" text-anchor="start" font-weight="620" font-size="20" fill="#14253E" data-max="333">冻结 Video VAE 编码</text>
+<text x="459" y="644" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="333">隐空间加噪，独立噪声调度</text>
+<text x="982" y="614" text-anchor="start" font-weight="620" font-size="20" fill="#14253E" data-max="246">未来视频隐变量</text>
+<text x="982" y="644" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="246">连续向量 · 视频潜空间</text>
+<path d="M412 621L438 621" fill="none" stroke="#007969" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a007969)"/>
+<path d="M816 621L842 621" fill="none" stroke="#007969" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a007969)"/>
+<path d="M1237 621L1263 621" fill="none" stroke="#007969" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a007969)"/>
+<rect x="1289" y="584" width="256" height="73" rx="10" fill="#E4F7F3" stroke="none" stroke-width="1.3" />
+<text x="1417" y="614" text-anchor="middle" font-weight="650" font-size="20" fill="#007969">Generation Expert</text>
+<text x="1417" y="641" text-anchor="middle" font-weight="500" font-size="17" fill="#007969">视频监督 · 仅训练期</text>
+<rect x="867" y="599" width="12" height="12" rx="2" fill="#B6E6DE" stroke="none" stroke-width="1.3" />
+<rect x="882" y="599" width="12" height="12" rx="2" fill="#68BFAD" stroke="none" stroke-width="1.3" />
+<rect x="897" y="599" width="12" height="12" rx="2" fill="#007969" stroke="none" stroke-width="1.3" />
+<rect x="912" y="599" width="12" height="12" rx="2" fill="#68BFAD" stroke="none" stroke-width="1.3" />
+<rect x="927" y="599" width="12" height="12" rx="2" fill="#B6E6DE" stroke="none" stroke-width="1.3" />
+<rect x="942" y="599" width="12" height="12" rx="2" fill="#B6E6DE" stroke="none" stroke-width="1.3" />
+<rect x="867" y="614" width="12" height="12" rx="2" fill="#007969" stroke="none" stroke-width="1.3" />
+<rect x="882" y="614" width="12" height="12" rx="2" fill="#B6E6DE" stroke="none" stroke-width="1.3" />
+<rect x="897" y="614" width="12" height="12" rx="2" fill="#68BFAD" stroke="none" stroke-width="1.3" />
+<rect x="912" y="614" width="12" height="12" rx="2" fill="#B6E6DE" stroke="none" stroke-width="1.3" />
+<rect x="927" y="614" width="12" height="12" rx="2" fill="#007969" stroke="none" stroke-width="1.3" />
+<rect x="942" y="614" width="12" height="12" rx="2" fill="#007969" stroke="none" stroke-width="1.3" />
+<rect x="867" y="629" width="12" height="12" rx="2" fill="#68BFAD" stroke="none" stroke-width="1.3" />
+<rect x="882" y="629" width="12" height="12" rx="2" fill="#007969" stroke="none" stroke-width="1.3" />
+<rect x="897" y="629" width="12" height="12" rx="2" fill="#B6E6DE" stroke="none" stroke-width="1.3" />
+<rect x="912" y="629" width="12" height="12" rx="2" fill="#007969" stroke="none" stroke-width="1.3" />
+<rect x="927" y="629" width="12" height="12" rx="2" fill="#68BFAD" stroke="none" stroke-width="1.3" />
+<rect x="942" y="629" width="12" height="12" rx="2" fill="#68BFAD" stroke="none" stroke-width="1.3" />
+<rect x="44" y="696" width="1512" height="203" rx="18" fill="#FFFFFF" stroke="#D8E2ED" stroke-width="1.5" filter="url(#shade)"/>
+<text x="68" y="736" text-anchor="start" font-weight="650" font-size="23" fill="#14253E">统一序列排布</text>
+<text x="254" y="735" text-anchor="start" font-weight="500" font-size="16" fill="#52657D">按功能分组，长度不代表 Token 数量。前缀含 GOAL、计划与记忆，以及下列可选条件。</text>
+<text x="68" y="778" text-anchor="start" font-weight="650" font-size="18" fill="#5046B9">VLM  主干序列</text>
+<text x="1036" y="778" text-anchor="start" font-weight="650" font-size="18" fill="#007969">生成专家序列</text>
+<rect x="68" y="795" width="250" height="81" rx="10" fill="#F0EFFF" stroke="#D9D5FA" stroke-width="1.3" />
+<text x="193.0" y="829" text-anchor="middle" font-weight="600" font-size="18" fill="#5046B9">全局前缀 · 离散 Token</text>
+<text x="193.0" y="856" text-anchor="middle" font-weight="500" font-size="16" fill="#52657D">quality / speed / ADVANTAGE</text>
+<rect x="328" y="795" width="248" height="81" rx="10" fill="#EAF0FF" stroke="#C9D7F9" stroke-width="1.3" />
+<text x="452.0" y="829" text-anchor="middle" font-weight="600" font-size="18" fill="#304DA9">1 Hz 视觉 Patch 向量</text>
+<text x="452.0" y="856" text-anchor="middle" font-weight="500" font-size="16" fill="#52657D">6 个多视角观测时点</text>
+<rect x="586" y="795" width="254" height="81" rx="10" fill="#F0EFFF" stroke="#D9D5FA" stroke-width="1.3" />
+<text x="713.0" y="829" text-anchor="middle" font-weight="600" font-size="18" fill="#5046B9">推理文本与离散动作</text>
+<text x="713.0" y="856" text-anchor="middle" font-weight="500" font-size="16" fill="#52657D">动作 Token 仅训练监督</text>
+<rect x="1036" y="795" width="232" height="81" rx="10" fill="#E4F7F3" stroke="#B6E6DE" stroke-width="1.3" />
+<text x="1152.0" y="829" text-anchor="middle" font-weight="600" font-size="18" fill="#007969">连续动作块向量</text>
+<text x="1152.0" y="856" text-anchor="middle" font-weight="500" font-size="16" fill="#52657D">推理时保留</text>
+<rect x="1278" y="795" width="253" height="81" rx="10" fill="#E4F7F3" stroke="#B6E6DE" stroke-width="1.3" />
+<text x="1404.5" y="829" text-anchor="middle" font-weight="600" font-size="18" fill="#007969">未来视频隐变量向量</text>
+<text x="1404.5" y="856" text-anchor="middle" font-weight="500" font-size="16" fill="#52657D">仅用于训练</text>
+<text x="938" y="814" text-anchor="middle" font-weight="650" font-size="17" fill="#304DA9">单向读取 KV</text>
+<path d="M862 835L1013 835" fill="none" stroke="#304DA9" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a304DA9)"/>
+<text x="938" y="863" text-anchor="middle" font-weight="600" font-size="16" fill="#C62E58">Stop-Gradient</text>
+</svg></body></html>

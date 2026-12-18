@@ -1,0 +1,257 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1 Hz 滚动 KV 缓存驱逐机制与 6×6 区块注意力掩码矩阵</title>
+<style>body{margin:0;overflow:hidden;background:#F6F9FC;font-family:"PingFang SC","Hiragino Sans GB","STHeiti",-apple-system,sans-serif}svg{display:block;width:100vw;height:100vh}.mono{font-family:"SF Mono",Menlo,monospace}</style>
+<body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" role="img" aria-label="1 Hz 滚动 KV 缓存驱逐机制与 6×6 区块注意力掩码矩阵"><desc>观察相隔一秒的两个窗口，再按行读取矩阵。动作预测无需访问未来视频，因此推理时可以省去视频去噪。</desc><defs>
+<filter id="shade" x="-10%" y="-15%" width="120%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#213A60" flood-opacity=".055"/></filter>
+<marker id="a52657D" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#52657D"/></marker>
+<marker id="a5046B9" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#5046B9"/></marker>
+<marker id="a304DA9" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#304DA9"/></marker>
+<marker id="a16824F" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#16824F"/></marker>
+<marker id="a007969" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#007969"/></marker>
+<marker id="aC62E58" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#C62E58"/></marker>
+<marker id="aAC5908" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#AC5908"/></marker>
+<marker id="a14253E" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#14253E"/></marker>
+<marker id="aFFFFFF" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#FFFFFF"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="960" rx="0" fill="#F6F9FC" stroke="none" stroke-width="1.3" />
+<path d="M46 42l7 -16" fill="none" stroke="#5046B9" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M56 42l7 -16" fill="none" stroke="#304DA9" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M66 42l7 -16" fill="none" stroke="#007969" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="94" y="40" text-anchor="start" font-weight="650" font-size="16" fill="#304DA9">PHYSICAL INTELLIGENCE    /    π₁    ·    模型原理图解</text>
+<rect x="1293" y="30" width="29" height="6" rx="3" fill="#D1DBEA" stroke="none" stroke-width="1.3" />
+<rect x="1328" y="30" width="29" height="6" rx="3" fill="#D1DBEA" stroke="none" stroke-width="1.3" />
+<rect x="1363" y="30" width="29" height="6" rx="3" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="1398" y="30" width="29" height="6" rx="3" fill="#D1DBEA" stroke="none" stroke-width="1.3" />
+<rect x="1433" y="30" width="29" height="6" rx="3" fill="#D1DBEA" stroke="none" stroke-width="1.3" />
+<text x="1556" y="40" text-anchor="end" font-weight="600" font-size="18" fill="#304DA9" class="mono">03 / 05</text>
+<text x="44" y="94" text-anchor="start" font-weight="680" font-size="36" fill="#14253E" data-max="1510">1 Hz 滚动 KV 缓存驱逐机制与 6×6 区块注意力掩码矩阵</text>
+<path d="M44 918L1556 918" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="44" y="945" text-anchor="start" font-weight="500" font-size="15" fill="#52657D">π₁ 论文 §3.2–3.5、图 4  /  区块矩阵按公开依赖关系绘制</text>
+<text x="1556" y="945" text-anchor="end" font-weight="600" font-size="15" fill="#304DA9">缓存与注意力</text>
+<rect x="44" y="125" width="706" height="773" rx="18" fill="#FFFFFF" stroke="#D8E2ED" stroke-width="1.5" filter="url(#shade)"/>
+<rect x="770" y="125" width="786" height="773" rx="18" fill="#FFFFFF" stroke="#D8E2ED" stroke-width="1.5" filter="url(#shade)"/>
+<rect x="68" y="149" width="32" height="29" rx="7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<text x="84" y="170" text-anchor="middle" font-weight="650" font-size="17" fill="#FFFFFF">A</text>
+<text x="113" y="171" text-anchor="start" font-weight="650" font-size="23" fill="#304DA9">滚动 KV Cache  ·  相邻两次观测</text>
+<rect x="68" y="201" width="658" height="117" rx="13" fill="#E8F8EE" stroke="#B8E7CB" stroke-width="1.3" />
+<g transform="translate(88 220) scale(0.9)">
+<path d="M2 7Q16 -1 30 7V25Q16 33 2 25ZM2 7Q16 15 30 7M2 16Q16 24 30 16" fill="none" stroke="#16824F" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="130" y="243" text-anchor="start" font-weight="650" font-size="22" fill="#16824F">全局前缀 KV</text>
+<rect x="536" y="218" width="166" height="30" rx="15.0" fill="#16824F" stroke="none" stroke-width="1.3" />
+<text x="619.0" y="238.44" text-anchor="middle" font-weight="600" font-size="16" fill="#FFFFFF" data-max="156">整个回合可见</text>
+<text x="91" y="287" text-anchor="start" font-weight="600" font-size="20" fill="#16824F" class="mono">GOAL    /    METADATA    /    ADVANTAGE</text>
+<text x="69" y="363" text-anchor="start" font-weight="650" font-size="21" fill="#304DA9">视觉记忆窗口</text>
+<text x="725" y="363" text-anchor="end" font-weight="550" font-size="18" fill="#52657D">1 Hz   ·   当前帧 + 过去 5 帧</text>
+<text x="114" y="442" text-anchor="middle" font-weight="650" font-size="19" fill="#14253E" class="mono">t</text>
+<rect x="171" y="400" width="82" height="72" rx="10" fill="#FFECF1" stroke="#C62E58" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="212" y="431" text-anchor="middle" font-weight="600" font-size="17" fill="#C62E58" class="mono">t−5 s</text>
+<rect x="187" y="445" width="7" height="11" rx="1.7" fill="#C62E58" stroke="none" stroke-width="1.3" />
+<rect x="198" y="445" width="7" height="11" rx="1.7" fill="#C62E58" stroke="none" stroke-width="1.3" />
+<rect x="209" y="445" width="7" height="11" rx="1.7" fill="#C62E58" stroke="none" stroke-width="1.3" />
+<rect x="220" y="445" width="7" height="11" rx="1.7" fill="#C62E58" stroke="none" stroke-width="1.3" />
+<rect x="231" y="445" width="7" height="11" rx="1.7" fill="#C62E58" stroke="none" stroke-width="1.3" />
+<rect x="265" y="400" width="82" height="72" rx="10" fill="#EAF0FF" stroke="#C9D7F9" stroke-width="1.2" />
+<text x="306" y="431" text-anchor="middle" font-weight="600" font-size="17" fill="#304DA9" class="mono">t−4 s</text>
+<rect x="281" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="292" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="303" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="314" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="325" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="359" y="400" width="82" height="72" rx="10" fill="#EAF0FF" stroke="#C9D7F9" stroke-width="1.2" />
+<text x="400" y="431" text-anchor="middle" font-weight="600" font-size="17" fill="#304DA9" class="mono">t−3 s</text>
+<rect x="375" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="386" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="397" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="408" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="419" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="453" y="400" width="82" height="72" rx="10" fill="#EAF0FF" stroke="#C9D7F9" stroke-width="1.2" />
+<text x="494" y="431" text-anchor="middle" font-weight="600" font-size="17" fill="#304DA9" class="mono">t−2 s</text>
+<rect x="469" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="480" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="491" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="502" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="513" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="547" y="400" width="82" height="72" rx="10" fill="#EAF0FF" stroke="#C9D7F9" stroke-width="1.2" />
+<text x="588" y="431" text-anchor="middle" font-weight="600" font-size="17" fill="#304DA9" class="mono">t−1 s</text>
+<rect x="563" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="574" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="585" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="596" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="607" y="445" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="641" y="400" width="82" height="72" rx="10" fill="#304DA9" stroke="#C9D7F9" stroke-width="1.2" />
+<text x="682" y="431" text-anchor="middle" font-weight="600" font-size="17" fill="#FFFFFF" class="mono">t</text>
+<rect x="657" y="445" width="7" height="11" rx="1.7" fill="#FFFFFF" stroke="none" stroke-width="1.3" />
+<rect x="668" y="445" width="7" height="11" rx="1.7" fill="#FFFFFF" stroke="none" stroke-width="1.3" />
+<rect x="679" y="445" width="7" height="11" rx="1.7" fill="#FFFFFF" stroke="none" stroke-width="1.3" />
+<rect x="690" y="445" width="7" height="11" rx="1.7" fill="#FFFFFF" stroke="none" stroke-width="1.3" />
+<rect x="701" y="445" width="7" height="11" rx="1.7" fill="#FFFFFF" stroke="none" stroke-width="1.3" />
+<text x="114" y="605" text-anchor="middle" font-weight="650" font-size="19" fill="#14253E" class="mono">t + 1 s</text>
+<rect x="171" y="563" width="82" height="72" rx="10" fill="#EAF0FF" stroke="#C9D7F9" stroke-width="1.2" />
+<text x="212" y="594" text-anchor="middle" font-weight="600" font-size="17" fill="#304DA9" class="mono">t−4 s</text>
+<rect x="187" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="198" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="209" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="220" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="231" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="265" y="563" width="82" height="72" rx="10" fill="#EAF0FF" stroke="#C9D7F9" stroke-width="1.2" />
+<text x="306" y="594" text-anchor="middle" font-weight="600" font-size="17" fill="#304DA9" class="mono">t−3 s</text>
+<rect x="281" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="292" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="303" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="314" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="325" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="359" y="563" width="82" height="72" rx="10" fill="#EAF0FF" stroke="#C9D7F9" stroke-width="1.2" />
+<text x="400" y="594" text-anchor="middle" font-weight="600" font-size="17" fill="#304DA9" class="mono">t−2 s</text>
+<rect x="375" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="386" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="397" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="408" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="419" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="453" y="563" width="82" height="72" rx="10" fill="#EAF0FF" stroke="#C9D7F9" stroke-width="1.2" />
+<text x="494" y="594" text-anchor="middle" font-weight="600" font-size="17" fill="#304DA9" class="mono">t−1 s</text>
+<rect x="469" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="480" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="491" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="502" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="513" y="608" width="7" height="11" rx="1.7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="547" y="563" width="82" height="72" rx="10" fill="#304DA9" stroke="#C9D7F9" stroke-width="1.2" />
+<text x="588" y="594" text-anchor="middle" font-weight="600" font-size="17" fill="#FFFFFF" class="mono">t</text>
+<rect x="563" y="608" width="7" height="11" rx="1.7" fill="#FFFFFF" stroke="none" stroke-width="1.3" />
+<rect x="574" y="608" width="7" height="11" rx="1.7" fill="#FFFFFF" stroke="none" stroke-width="1.3" />
+<rect x="585" y="608" width="7" height="11" rx="1.7" fill="#FFFFFF" stroke="none" stroke-width="1.3" />
+<rect x="596" y="608" width="7" height="11" rx="1.7" fill="#FFFFFF" stroke="none" stroke-width="1.3" />
+<rect x="607" y="608" width="7" height="11" rx="1.7" fill="#FFFFFF" stroke="none" stroke-width="1.3" />
+<rect x="641" y="563" width="82" height="72" rx="10" fill="#E4F7F3" stroke="#007969" stroke-width="2" />
+<text x="682" y="594" text-anchor="middle" font-weight="600" font-size="17" fill="#007969" class="mono">t+1 s</text>
+<rect x="657" y="608" width="7" height="11" rx="1.7" fill="#007969" stroke="none" stroke-width="1.3" />
+<rect x="668" y="608" width="7" height="11" rx="1.7" fill="#007969" stroke="none" stroke-width="1.3" />
+<rect x="679" y="608" width="7" height="11" rx="1.7" fill="#007969" stroke="none" stroke-width="1.3" />
+<rect x="690" y="608" width="7" height="11" rx="1.7" fill="#007969" stroke="none" stroke-width="1.3" />
+<rect x="701" y="608" width="7" height="11" rx="1.7" fill="#007969" stroke="none" stroke-width="1.3" />
+<path d="M306 481L212 554" fill="none" stroke="#304DA9" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a304DA9)"/>
+<path d="M400 481L306 554" fill="none" stroke="#304DA9" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a304DA9)"/>
+<path d="M494 481L400 554" fill="none" stroke="#304DA9" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a304DA9)"/>
+<path d="M588 481L494 554" fill="none" stroke="#304DA9" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a304DA9)"/>
+<path d="M682 481L588 554" fill="none" stroke="#304DA9" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a304DA9)"/>
+<path d="M164 458H111V490" fill="none" stroke="#C62E58" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#aC62E58)" stroke-dasharray="7 6"/>
+<text x="111" y="515" text-anchor="middle" font-weight="700" font-size="17" fill="#C62E58" class="mono">EVICT</text>
+<text x="111" y="539" text-anchor="middle" font-weight="600" font-size="16" fill="#C62E58">驱逐释放</text>
+<text x="696" y="527" text-anchor="middle" font-weight="650" font-size="15" fill="#007969">写入新帧</text>
+<path d="M696 534L696 557" fill="none" stroke="#007969" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a007969)"/>
+<rect x="68" y="667" width="658" height="78" rx="12" fill="#EAF0FF" stroke="#C9D7F9" stroke-width="1.3" />
+<text x="90" y="699" text-anchor="start" font-weight="650" font-size="20" fill="#304DA9">固定 6 个槽位，单步视觉计算与 KV 显存开销恒定</text>
+<text x="90" y="727" text-anchor="start" font-weight="500" font-size="16" fill="#52657D">在视角数、分辨率与每帧 Token 数固定时，开销不随回合增长。</text>
+<text x="68" y="791" text-anchor="start" font-weight="620" font-size="19" fill="#304DA9">短期视觉记忆</text>
+<text x="230" y="791" text-anchor="start" font-weight="500" font-size="18" fill="#14253E">滚动 KV 覆盖最近 5 秒的多视角变化。</text>
+<path d="M68 812L725 812" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="68" y="846" text-anchor="start" font-weight="620" font-size="19" fill="#16824F">长期文本记忆</text>
+<text x="230" y="846" text-anchor="start" font-weight="500" font-size="18" fill="#14253E">&lt;plan&gt; / &lt;memory&gt; 随任务更新，</text>
+<text x="230" y="875" text-anchor="start" font-weight="500" font-size="18" fill="#14253E">可跨数十分钟保留进度与物体状态。</text>
+<rect x="796" y="149" width="32" height="29" rx="7" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<text x="812" y="170" text-anchor="middle" font-weight="650" font-size="17" fill="#FFFFFF">B</text>
+<text x="841" y="171" text-anchor="start" font-weight="650" font-size="23" fill="#304DA9">6 × 6 区块注意力掩码</text>
+<text x="796" y="209" text-anchor="start" font-weight="500" font-size="17" fill="#52657D">按行读取，每一格表示该 Query 能否访问对应列的 Key / Value。</text>
+<text x="796" y="260" text-anchor="start" font-weight="600" font-size="18" fill="#52657D">Query  ↓</text>
+<text x="905" y="260" text-anchor="start" font-weight="550" font-size="16" fill="#52657D">Key / Value  →</text>
+<text x="1080" y="262" text-anchor="middle" font-weight="600" font-size="24" fill="#5046B9">①</text>
+<text x="795" y="314" text-anchor="start" font-weight="600" font-size="23" fill="#5046B9">①</text>
+<text x="827" y="313" text-anchor="start" font-weight="600" font-size="18" fill="#5046B9" data-max="207">VLM 全局前缀</text>
+<rect x="1043" y="279" width="74" height="55" rx="8" fill="#F0EFFF" stroke="none" stroke-width="2" />
+<text x="1080" y="313" text-anchor="middle" font-weight="650" font-size="17" fill="#5046B9">前缀</text>
+<rect x="1124" y="279" width="74" height="55" rx="8" fill="#FFF1F5" stroke="none" stroke-width="2" />
+<text x="1161" y="316" text-anchor="middle" font-weight="650" font-size="27" fill="#C62E58">×</text>
+<rect x="1205" y="279" width="74" height="55" rx="8" fill="#FFF1F5" stroke="none" stroke-width="2" />
+<text x="1242" y="316" text-anchor="middle" font-weight="650" font-size="27" fill="#C62E58">×</text>
+<rect x="1286" y="279" width="74" height="55" rx="8" fill="#FFF1F5" stroke="none" stroke-width="2" />
+<text x="1323" y="316" text-anchor="middle" font-weight="650" font-size="27" fill="#C62E58">×</text>
+<rect x="1367" y="279" width="74" height="55" rx="8" fill="#FFF1F5" stroke="none" stroke-width="2" />
+<text x="1404" y="316" text-anchor="middle" font-weight="650" font-size="27" fill="#C62E58">×</text>
+<rect x="1448" y="279" width="74" height="55" rx="8" fill="#FFF1F5" stroke="none" stroke-width="2" />
+<text x="1485" y="316" text-anchor="middle" font-weight="650" font-size="27" fill="#C62E58">×</text>
+<text x="1161" y="262" text-anchor="middle" font-weight="600" font-size="24" fill="#304DA9">②</text>
+<text x="795" y="376" text-anchor="start" font-weight="600" font-size="23" fill="#304DA9">②</text>
+<text x="827" y="375" text-anchor="start" font-weight="600" font-size="18" fill="#304DA9" data-max="207">VLM 1 Hz 视觉窗口</text>
+<rect x="1043" y="341" width="74" height="55" rx="8" fill="#EAF0FF" stroke="none" stroke-width="2" />
+<text x="1080" y="375" text-anchor="middle" font-weight="650" font-size="17" fill="#304DA9">可见</text>
+<rect x="1124" y="341" width="74" height="55" rx="8" fill="#EAF0FF" stroke="none" stroke-width="2" />
+<text x="1161" y="375" text-anchor="middle" font-weight="650" font-size="17" fill="#304DA9">滑窗</text>
+<rect x="1205" y="341" width="74" height="55" rx="8" fill="#FFF1F5" stroke="none" stroke-width="2" />
+<text x="1242" y="378" text-anchor="middle" font-weight="650" font-size="27" fill="#C62E58">×</text>
+<rect x="1286" y="341" width="74" height="55" rx="8" fill="#FFF1F5" stroke="none" stroke-width="2" />
+<text x="1323" y="378" text-anchor="middle" font-weight="650" font-size="27" fill="#C62E58">×</text>
+<rect x="1367" y="341" width="74" height="55" rx="8" fill="#FFF1F5" stroke="none" stroke-width="2" />
+<text x="1404" y="378" text-anchor="middle" font-weight="650" font-size="27" fill="#C62E58">×</text>
+<rect x="1448" y="341" width="74" height="55" rx="8" fill="#FFF1F5" stroke="none" stroke-width="2" />
+<text x="1485" y="378" text-anchor="middle" font-weight="650" font-size="27" fill="#C62E58">×</text>
+<text x="1242" y="262" text-anchor="middle" font-weight="600" font-size="24" fill="#5046B9">③</text>
+<text x="795" y="438" text-anchor="start" font-weight="600" font-size="23" fill="#5046B9">③</text>
+<text x="827" y="437" text-anchor="start" font-weight="600" font-size="18" fill="#5046B9" data-max="207">VLM 推理与离散动作</text>
+<rect x="1043" y="403" width="74" height="55" rx="8" fill="#F0EFFF" stroke="none" stroke-width="2" />
+<text x="1080" y="437" text-anchor="middle" font-weight="650" font-size="17" fill="#5046B9">可见</text>
+<rect x="1124" y="403" width="74" height="55" rx="8" fill="#F0EFFF" stroke="none" stroke-width="2" />
+<text x="1161" y="437" text-anchor="middle" font-weight="650" font-size="17" fill="#5046B9">可见</text>
+<rect x="1205" y="403" width="74" height="55" rx="8" fill="#F0EFFF" stroke="none" stroke-width="2" />
+<text x="1242" y="437" text-anchor="middle" font-weight="650" font-size="17" fill="#5046B9">因果</text>
+<rect x="1286" y="403" width="74" height="55" rx="8" fill="#FFF1F5" stroke="none" stroke-width="2" />
+<text x="1323" y="440" text-anchor="middle" font-weight="650" font-size="27" fill="#C62E58">×</text>
+<rect x="1367" y="403" width="74" height="55" rx="8" fill="#FFF1F5" stroke="none" stroke-width="2" />
+<text x="1404" y="440" text-anchor="middle" font-weight="650" font-size="27" fill="#C62E58">×</text>
+<rect x="1448" y="403" width="74" height="55" rx="8" fill="#FFF1F5" stroke="none" stroke-width="2" />
+<text x="1485" y="440" text-anchor="middle" font-weight="650" font-size="27" fill="#C62E58">×</text>
+<text x="1323" y="262" text-anchor="middle" font-weight="600" font-size="24" fill="#007969">④</text>
+<text x="795" y="500" text-anchor="start" font-weight="600" font-size="23" fill="#007969">④</text>
+<text x="827" y="499" text-anchor="start" font-weight="600" font-size="18" fill="#007969" data-max="207">生成 · 连续动作</text>
+<rect x="1043" y="465" width="74" height="55" rx="8" fill="#DFE7FF" stroke="none" stroke-width="2" />
+<text x="1080" y="499" text-anchor="middle" font-weight="650" font-size="17" fill="#304DA9">读 KV</text>
+<rect x="1124" y="465" width="74" height="55" rx="8" fill="#DFE7FF" stroke="none" stroke-width="2" />
+<text x="1161" y="499" text-anchor="middle" font-weight="650" font-size="17" fill="#304DA9">读 KV</text>
+<rect x="1205" y="465" width="74" height="55" rx="8" fill="#DFE7FF" stroke="none" stroke-width="2" />
+<text x="1242" y="499" text-anchor="middle" font-weight="650" font-size="17" fill="#304DA9">读 KV</text>
+<rect x="1286" y="465" width="74" height="55" rx="8" fill="#E4F7F3" stroke="none" stroke-width="2" />
+<text x="1323" y="499" text-anchor="middle" font-weight="650" font-size="17" fill="#007969">双向</text>
+<rect x="1367" y="465" width="74" height="55" rx="8" fill="#C62E58" stroke="none" stroke-width="2" />
+<text x="1404" y="502" text-anchor="middle" font-weight="650" font-size="27" fill="#FFFFFF">×</text>
+<rect x="1448" y="465" width="74" height="55" rx="8" fill="#FFF1F5" stroke="none" stroke-width="2" />
+<text x="1485" y="502" text-anchor="middle" font-weight="650" font-size="27" fill="#C62E58">×</text>
+<text x="1404" y="262" text-anchor="middle" font-weight="600" font-size="24" fill="#007969">⑤</text>
+<text x="795" y="562" text-anchor="start" font-weight="600" font-size="23" fill="#007969">⑤</text>
+<text x="827" y="561" text-anchor="start" font-weight="600" font-size="18" fill="#007969" data-max="207">生成 · 未来视频 +4 s</text>
+<rect x="1043" y="527" width="74" height="55" rx="8" fill="#DFE7FF" stroke="none" stroke-width="2" />
+<text x="1080" y="561" text-anchor="middle" font-weight="650" font-size="17" fill="#304DA9">读 KV</text>
+<rect x="1124" y="527" width="74" height="55" rx="8" fill="#DFE7FF" stroke="none" stroke-width="2" />
+<text x="1161" y="561" text-anchor="middle" font-weight="650" font-size="17" fill="#304DA9">读 KV</text>
+<rect x="1205" y="527" width="74" height="55" rx="8" fill="#DFE7FF" stroke="none" stroke-width="2" />
+<text x="1242" y="561" text-anchor="middle" font-weight="650" font-size="17" fill="#304DA9">读 KV</text>
+<rect x="1286" y="527" width="74" height="55" rx="8" fill="#E4F7F3" stroke="#007969" stroke-width="2" />
+<text x="1323" y="561" text-anchor="middle" font-weight="650" font-size="17" fill="#007969">可见</text>
+<rect x="1367" y="527" width="74" height="55" rx="8" fill="#E4F7F3" stroke="none" stroke-width="2" />
+<text x="1404" y="561" text-anchor="middle" font-weight="650" font-size="17" fill="#007969">双向</text>
+<rect x="1448" y="527" width="74" height="55" rx="8" fill="#FFF1F5" stroke="none" stroke-width="2" />
+<text x="1485" y="564" text-anchor="middle" font-weight="650" font-size="27" fill="#C62E58">×</text>
+<text x="1485" y="262" text-anchor="middle" font-weight="600" font-size="24" fill="#AC5908">⑥</text>
+<text x="795" y="624" text-anchor="start" font-weight="600" font-size="23" fill="#AC5908">⑥</text>
+<text x="827" y="623" text-anchor="start" font-weight="600" font-size="18" fill="#AC5908" data-max="207">价值 · V / Q</text>
+<rect x="1043" y="589" width="74" height="55" rx="8" fill="#DFE7FF" stroke="none" stroke-width="2" />
+<text x="1080" y="623" text-anchor="middle" font-weight="650" font-size="17" fill="#304DA9">读 KV</text>
+<rect x="1124" y="589" width="74" height="55" rx="8" fill="#DFE7FF" stroke="none" stroke-width="2" />
+<text x="1161" y="623" text-anchor="middle" font-weight="650" font-size="17" fill="#304DA9">读 KV</text>
+<rect x="1205" y="589" width="74" height="55" rx="8" fill="#DFE7FF" stroke="none" stroke-width="2" />
+<text x="1242" y="623" text-anchor="middle" font-weight="650" font-size="17" fill="#304DA9">读 KV</text>
+<rect x="1286" y="589" width="74" height="55" rx="8" fill="#FFF1F5" stroke="none" stroke-width="2" />
+<text x="1323" y="626" text-anchor="middle" font-weight="650" font-size="27" fill="#C62E58">×</text>
+<rect x="1367" y="589" width="74" height="55" rx="8" fill="#FFF1F5" stroke="none" stroke-width="2" />
+<text x="1404" y="626" text-anchor="middle" font-weight="650" font-size="27" fill="#C62E58">×</text>
+<rect x="1448" y="589" width="74" height="55" rx="8" fill="#FFF4DF" stroke="none" stroke-width="2" />
+<text x="1485" y="623" text-anchor="middle" font-weight="650" font-size="17" fill="#AC5908">自身</text>
+<g transform="translate(796 669) scale(0.78)">
+<path d="M12 10A5 5 0 1 0 2 10A5 5 0 1 0 12 10M12 23A5 5 0 1 0 2 23A5 5 0 1 0 12 23M11 13L29 26M11 20L29 6" fill="none" stroke="#C62E58" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="831" y="689" text-anchor="start" font-weight="600" font-size="17" fill="#304DA9">读 KV ＝ 单向访问主干，反向停止梯度</text>
+<text x="1219" y="689" text-anchor="start" font-weight="650" font-size="17" fill="#C62E58">×  屏蔽</text>
+<text x="1320" y="689" text-anchor="start" font-weight="600" font-size="17" fill="#007969">双向 ＝ 块内互见</text>
+<rect x="795" y="713" width="735" height="99" rx="12" fill="#FFECF1" stroke="#F7C1D0" stroke-width="1.3" />
+<text x="817" y="752" text-anchor="start" font-weight="650" font-size="22" fill="#C62E58">④ 不看 ⑤，推理时可跳过整个视频去噪过程</text>
+<text x="817" y="786" text-anchor="start" font-weight="500" font-size="18" fill="#14253E">⑤ 可看 ④。训练时，未来视频预测利用动作信息学习场景变化。</text>
+<text x="796" y="849" text-anchor="start" font-weight="500" font-size="16" fill="#52657D">论文明确给出动作与未来视频的单向依赖，其余格子按功能归纳。</text>
+<text x="796" y="875" text-anchor="start" font-weight="500" font-size="16" fill="#52657D">读取第 ③ 列时只取已有的上下文，不含未来标签。逐 Token 细节为示意。</text>
+</svg></body></html>

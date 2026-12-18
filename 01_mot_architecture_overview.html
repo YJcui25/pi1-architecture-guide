@@ -1,0 +1,151 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>π₁ 三专家不对称 MoT 架构与全链路数据流（vs. 原版对称 MoT）</title>
+<style>body{margin:0;overflow:hidden;background:#F6F9FC;font-family:"PingFang SC","Hiragino Sans GB","STHeiti",-apple-system,sans-serif}svg{display:block;width:100vw;height:100vh}.mono{font-family:"SF Mono",Menlo,monospace}</style>
+<body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" role="img" aria-label="π₁ 三专家不对称 MoT 架构与全链路数据流（vs. 原版对称 MoT）"><desc>理解主干生成推理文本。生成和价值专家各自读取主干的键值缓存，部署时只需生成连续动作。</desc><defs>
+<filter id="shade" x="-10%" y="-15%" width="120%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#213A60" flood-opacity=".055"/></filter>
+<marker id="a52657D" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#52657D"/></marker>
+<marker id="a5046B9" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#5046B9"/></marker>
+<marker id="a304DA9" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#304DA9"/></marker>
+<marker id="a16824F" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#16824F"/></marker>
+<marker id="a007969" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#007969"/></marker>
+<marker id="aC62E58" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#C62E58"/></marker>
+<marker id="aAC5908" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#AC5908"/></marker>
+<marker id="a14253E" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#14253E"/></marker>
+<marker id="aFFFFFF" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#FFFFFF"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="960" rx="0" fill="#F6F9FC" stroke="none" stroke-width="1.3" />
+<path d="M46 42l7 -16" fill="none" stroke="#5046B9" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M56 42l7 -16" fill="none" stroke="#304DA9" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M66 42l7 -16" fill="none" stroke="#007969" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="94" y="40" text-anchor="start" font-weight="650" font-size="16" fill="#304DA9">PHYSICAL INTELLIGENCE    /    π₁    ·    模型原理图解</text>
+<rect x="1293" y="30" width="29" height="6" rx="3" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<rect x="1328" y="30" width="29" height="6" rx="3" fill="#D1DBEA" stroke="none" stroke-width="1.3" />
+<rect x="1363" y="30" width="29" height="6" rx="3" fill="#D1DBEA" stroke="none" stroke-width="1.3" />
+<rect x="1398" y="30" width="29" height="6" rx="3" fill="#D1DBEA" stroke="none" stroke-width="1.3" />
+<rect x="1433" y="30" width="29" height="6" rx="3" fill="#D1DBEA" stroke="none" stroke-width="1.3" />
+<text x="1556" y="40" text-anchor="end" font-weight="600" font-size="18" fill="#304DA9" class="mono">01 / 05</text>
+<text x="44" y="94" text-anchor="start" font-weight="680" font-size="36" fill="#14253E" data-max="1510">π₁ 三专家不对称 MoT 架构与全链路数据流（vs. 原版对称 MoT）</text>
+<path d="M44 918L1556 918" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="44" y="945" text-anchor="start" font-weight="500" font-size="15" fill="#52657D">π₁ 论文图 3、§3.1–3.5  ·  官网架构图  /  Meta MoT，arXiv:2411.04996</text>
+<text x="1556" y="945" text-anchor="end" font-weight="600" font-size="15" fill="#304DA9">架构与数据流</text>
+<rect x="44" y="125" width="320" height="535" rx="18" fill="#FFFFFF" stroke="#D8E2ED" stroke-width="1.5" filter="url(#shade)"/>
+<text x="68" y="169" text-anchor="start" font-weight="650" font-size="24" fill="#14253E">多模态输入</text>
+<path d="M68 194L340 194" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(65 222) scale(0.89)">
+<path d="M2 8H22V26H2ZM22 14L31 9V25L22 20M7 13H12" fill="none" stroke="#304DA9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="108" y="230" text-anchor="start" font-weight="650" font-size="16" fill="#304DA9" class="mono">VIDEO</text>
+<text x="108" y="258" text-anchor="start" font-weight="500" font-size="17" fill="#14253E" data-max="245">多视角图像 · 当前及历史帧</text>
+<path d="M68 285L340 285" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(65 313) scale(0.89)">
+<path d="M8 3H3V30H26V3H21M10 1H19V7H10ZM8 14L10 16L14 12M17 15H21M8 23L10 25L14 21M17 24H21" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="108" y="321" text-anchor="start" font-weight="650" font-size="16" fill="#5046B9" class="mono">RUNNING CONTEXT</text>
+<text x="108" y="349" text-anchor="start" font-weight="500" font-size="16" fill="#14253E" data-max="245">&lt;plan&gt; 计划 / &lt;memory&gt; 记忆</text>
+<path d="M68 376L340 376" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(65 404) scale(0.89)">
+<path d="M16 3A13 13 0 1 0 29 16M16 9A7 7 0 1 0 23 16M16 16L29 3M23 4V9H29" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="108" y="412" text-anchor="start" font-weight="650" font-size="16" fill="#5046B9" class="mono">GOAL</text>
+<text x="108" y="440" text-anchor="start" font-weight="500" font-size="17" fill="#14253E" data-max="245">自然语言任务指令</text>
+<path d="M68 467L340 467" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(65 495) scale(0.89)">
+<path d="M2 8H8M15 8H30M2 23H18M25 23H30M8 5H14V11H8ZM18 20H24V26H18Z" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="108" y="503" text-anchor="start" font-weight="650" font-size="16" fill="#5046B9" class="mono">METADATA</text>
+<text x="108" y="531" text-anchor="start" font-weight="500" font-size="16" fill="#14253E" data-max="245">quality 5/5  ·  speed 4/5</text>
+<path d="M68 558L340 558" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(65 586) scale(0.89)">
+<path d="M2 29H30M6 24V19M14 24V14M22 24V9M3 13L14 4H26M22 1L26 4L22 8" fill="none" stroke="#AC5908" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="108" y="594" text-anchor="start" font-weight="650" font-size="16" fill="#AC5908" class="mono">ADVANTAGE</text>
+<text x="108" y="622" text-anchor="start" font-weight="500" font-size="17" fill="#14253E" data-max="245">优势标签 · 如 p90</text>
+<path d="M365 320L407 320" fill="none" stroke="#5046B9" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a5046B9)"/>
+<rect x="411" y="125" width="488" height="362" rx="18" fill="#FFFFFF" stroke="#D9D5FA" stroke-width="1.5" filter="url(#shade)"/>
+<rect x="411" y="125" width="488" height="102" rx="17" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<rect x="411" y="182" width="488" height="45" rx="0" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<text x="435" y="166" text-anchor="start" font-weight="650" font-size="26" fill="#FFFFFF">理解主干</text>
+<text x="561" y="165" text-anchor="start" font-weight="600" font-size="20" fill="#FFFFFF">Understanding Backbone</text>
+<text x="435" y="202" text-anchor="start" font-weight="550" font-size="19" fill="#FFFFFF">8B VLM  ·  Qwen3-8B 纯语言初始化</text>
+<g transform="translate(437 246) scale(0.86)">
+<path d="M1 9L16 2L31 9L16 16ZM1 16L16 23L31 16M1 23L16 30L31 23" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="481" y="268" text-anchor="start" font-weight="600" font-size="19" fill="#5046B9">定制 ViT 从零训练，编码多视角图像</text>
+<path d="M435 291L875 291" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="435" y="335" text-anchor="start" font-weight="620" font-size="18" fill="#14253E" data-max="184">Task Reasoning</text>
+<text x="628" y="335" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="250">规划子任务，更新计划与记忆</text>
+<text x="435" y="392" text-anchor="start" font-weight="620" font-size="18" fill="#14253E" data-max="184">Motion Reasoning</text>
+<text x="628" y="392" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="250">&lt;think&gt; 降低右夹爪…</text>
+<text x="435" y="449" text-anchor="start" font-weight="620" font-size="18" fill="#14253E" data-max="184">离散动作 Token</text>
+<text x="628" y="449" text-anchor="start" font-weight="500" font-size="17" fill="#52657D" data-max="250">−17, 142   ·   训练监督</text>
+<path d="M655 488L655 529" fill="none" stroke="#304DA9" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a304DA9)"/>
+<text x="672" y="516" text-anchor="start" font-weight="600" font-size="16" fill="#304DA9">写入</text>
+<rect x="411" y="532" width="488" height="128" rx="16" fill="#EAF0FF" stroke="#C9D7F9" stroke-width="1.3" />
+<g transform="translate(436 553) scale(0.94)">
+<path d="M2 7Q16 -1 30 7V25Q16 33 2 25ZM2 7Q16 15 30 7M2 16Q16 24 30 16" fill="none" stroke="#304DA9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="482" y="577" text-anchor="start" font-weight="650" font-size="23" fill="#304DA9">共享 KV Cache</text>
+<text x="435" y="620" text-anchor="start" font-weight="500" font-size="18" fill="#304DA9">全局前缀  +  1 Hz 滚动视觉窗口  +  推理上下文</text>
+<path d="M900 595H955V470M955 388V291H1009" fill="none" stroke="#304DA9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a304DA9)"/>
+<path d="M955 595L1009 595" fill="none" stroke="#304DA9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a304DA9)"/>
+<circle cx="955" cy="595" r="5" fill="#304DA9"/>
+<circle cx="979" cy="291" r="16" fill="#FFFFFF"/>
+<g transform="translate(967 279) scale(0.74)">
+<path d="M12 10A5 5 0 1 0 2 10A5 5 0 1 0 12 10M12 23A5 5 0 1 0 2 23A5 5 0 1 0 12 23M11 13L29 26M11 20L29 6" fill="none" stroke="#C62E58" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<circle cx="979" cy="595" r="16" fill="#FFFFFF"/>
+<g transform="translate(967 583) scale(0.74)">
+<path d="M12 10A5 5 0 1 0 2 10A5 5 0 1 0 12 10M12 23A5 5 0 1 0 2 23A5 5 0 1 0 12 23M11 13L29 26M11 20L29 6" fill="none" stroke="#C62E58" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="955" y="422" text-anchor="middle" font-weight="650" font-size="17" fill="#304DA9">单向读取</text>
+<text x="955" y="448" text-anchor="middle" font-weight="650" font-size="17" fill="#304DA9">主干 KV</text>
+<rect x="1013" y="125" width="543" height="335" rx="18" fill="#FFFFFF" stroke="#B6E6DE" stroke-width="1.5" filter="url(#shade)"/>
+<text x="1037" y="165" text-anchor="start" font-weight="650" font-size="25" fill="#007969">生成专家</text>
+<text x="1158" y="164" text-anchor="start" font-weight="600" font-size="20" fill="#007969">Generation Expert</text>
+<text x="1037" y="201" text-anchor="start" font-weight="500" font-size="18" fill="#52657D">Flow Matching  ·  从零训练</text>
+<rect x="1392" y="176" width="140" height="30" rx="15.0" fill="#007969" stroke="none" stroke-width="1.3" />
+<text x="1462.0" y="196.44" text-anchor="middle" font-weight="600" font-size="16" fill="#FFFFFF" data-max="130">NOISE  +  t</text>
+<rect x="1036" y="222" width="496" height="97" rx="12" fill="#E4F7F3" stroke="#B6E6DE" stroke-width="1.3" />
+<path d="M1052.0 270.0 L1053.6 274.1 L1055.2 277.8 L1056.9 281.2 L1058.5 283.8 L1060.1 285.6 L1061.7 286.7 L1063.3 286.9 L1065.0 286.4 L1066.6 285.4 L1068.2 284.1 L1069.8 282.7 L1071.4 281.4 L1073.0 280.3 L1074.7 279.6 L1076.3 279.4 L1077.9 279.6 L1079.5 280.1 L1081.1 280.8 L1082.8 281.5 L1084.4 282.0 L1086.0 282.1 L1087.6 281.6 L1089.2 280.4 L1090.9 278.4 L1092.5 275.8 L1094.1 272.5 L1095.7 268.8 L1097.3 264.9 L1099.0 261.0 L1100.6 257.4 L1102.2 254.3 L1103.8 251.9 L1105.4 250.3 L1107.0 249.7 L1108.7 249.9 L1110.3 250.9 L1111.9 252.5 L1113.5 254.5 L1115.1 256.7 L1116.8 258.9 L1118.4 260.8 L1120.0 262.3" fill="none" stroke="#007969" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1052.0 291.1 L1053.6 291.4 L1055.2 290.9 L1056.9 289.4 L1058.5 287.1 L1060.1 284.0 L1061.7 280.5 L1063.3 276.8 L1065.0 273.0 L1066.6 269.5 L1068.2 266.5 L1069.8 264.0 L1071.4 262.3 L1073.0 261.2 L1074.7 260.7 L1076.3 260.8 L1077.9 261.1 L1079.5 261.5 L1081.1 261.9 L1082.8 262.0 L1084.4 261.7 L1086.0 261.0 L1087.6 259.8 L1089.2 258.2 L1090.9 256.5 L1092.5 254.7 L1094.1 253.0 L1095.7 251.8 L1097.3 251.2 L1099.0 251.4 L1100.6 252.4 L1102.2 254.3 L1103.8 256.9 L1105.4 260.3 L1107.0 264.1 L1108.7 268.1 L1110.3 272.1 L1111.9 275.8 L1113.5 279.0 L1115.1 281.6 L1116.8 283.4 L1118.4 284.4 L1120.0 284.6" fill="none" stroke="#4BC6AE" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1052.0 270.0 L1053.6 267.0 L1055.2 263.6 L1056.9 260.1 L1058.5 256.6 L1060.1 253.5 L1061.7 250.9 L1063.3 249.0 L1065.0 248.0 L1066.6 248.0 L1068.2 248.8 L1069.8 250.5 L1071.4 252.8 L1073.0 255.5 L1074.7 258.5 L1076.3 261.4 L1077.9 264.0 L1079.5 266.3 L1081.1 268.0 L1082.8 269.1 L1084.4 269.8 L1086.0 270.0 L1087.6 270.0 L1089.2 270.0 L1090.9 270.1 L1092.5 270.5 L1094.1 271.3 L1095.7 272.8 L1097.3 274.7 L1099.0 277.1 L1100.6 279.9 L1102.2 282.9 L1103.8 285.7 L1105.4 288.3 L1107.0 290.4 L1108.7 291.7 L1110.3 292.1 L1111.9 291.7 L1113.5 290.3 L1115.1 288.0 L1116.8 285.2 L1118.4 281.8 L1120.0 278.3" fill="none" stroke="#304DA9" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1139" y="261" text-anchor="start" font-weight="630" font-size="20" fill="#007969">连续动作块  a′ ∈ ℝ<tspan dy="-7" font-size="13">T×d</tspan></text>
+<text x="1139" y="294" text-anchor="start" font-weight="500" font-size="17" fill="#52657D">关节角 / 夹爪 / 底盘速度</text>
+<rect x="1423" y="240" width="94" height="30" rx="15.0" fill="#007969" stroke="none" stroke-width="1.3" />
+<text x="1470.0" y="260.44" text-anchor="middle" font-weight="600" font-size="16" fill="#FFFFFF" data-max="84">推理保留</text>
+<rect x="1036" y="333" width="496" height="97" rx="12" fill="#F6F9FC" stroke="#D8E2ED" stroke-width="1.3" />
+<g transform="translate(1065 361) scale(1.25)">
+<path d="M2 9H26V29H2ZM7 4H31V24M11 15L18 19L11 23Z" fill="none" stroke="#007969" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="1139" y="372" text-anchor="start" font-weight="630" font-size="20" fill="#007969">未来视频隐变量  ·  +4 s</text>
+<text x="1139" y="405" text-anchor="start" font-weight="500" font-size="17" fill="#52657D">冻结视频 VAE · 仅训练期监督</text>
+<rect x="1423" y="351" width="94" height="30" rx="15.0" fill="#F6F9FC" stroke="none" stroke-width="1.3" />
+<text x="1470.0" y="371.44" text-anchor="middle" font-weight="600" font-size="16" fill="#52657D" data-max="84">推理跳过</text>
+<rect x="1013" y="482" width="543" height="178" rx="18" fill="#FFFFFF" stroke="#F6DAA7" stroke-width="1.5" filter="url(#shade)"/>
+<text x="1037" y="524" text-anchor="start" font-weight="650" font-size="25" fill="#AC5908">价值专家</text>
+<text x="1158" y="523" text-anchor="start" font-weight="600" font-size="20" fill="#AC5908">Value Expert</text>
+<rect x="1426" y="501" width="106" height="30" rx="15.0" fill="#FFF4DF" stroke="none" stroke-width="1.3" />
+<text x="1479.0" y="521.44" text-anchor="middle" font-weight="600" font-size="16" fill="#AC5908" data-max="96">仅训练期</text>
+<text x="1037" y="568" text-anchor="start" font-weight="550" font-size="19" fill="#14253E">价值分布 V（状态）与动作价值 Q（状态、动作）</text>
+<text x="1037" y="610" text-anchor="start" font-weight="600" font-size="18" fill="#AC5908">在线计算 Advantage，供 RECAP 优势条件训练</text>
+<path d="M1180 661V702H849M390 702H205V665" fill="none" stroke="#AC5908" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#aAC5908)" stroke-dasharray="7 6"/>
+<rect x="388" y="684" width="463" height="34" rx="10" fill="#F6F9FC" stroke="none" stroke-width="1.3" />
+<text x="620" y="708" text-anchor="middle" font-weight="600" font-size="18" fill="#AC5908">训练反馈    ·    优势标签作为策略条件回到输入端</text>
+<g transform="translate(1239 688) scale(0.85)">
+<path d="M12 10A5 5 0 1 0 2 10A5 5 0 1 0 12 10M12 23A5 5 0 1 0 2 23A5 5 0 1 0 12 23M11 13L29 26M11 20L29 6" fill="none" stroke="#C62E58" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="1277" y="708" text-anchor="start" font-weight="620" font-size="18" fill="#C62E58">Stop-Gradient  /  知识隔离</text>
+<rect x="44" y="745" width="1512" height="151" rx="18" fill="#FFFFFF" stroke="#D8E2ED" stroke-width="1.5" filter="url(#shade)"/>
+<text x="68" y="779" text-anchor="start" font-weight="600" font-size="17" fill="#52657D">MoT 结构对照</text>
+<text x="415" y="779" text-anchor="start" font-weight="600" font-size="17" fill="#52657D">参数拆分</text>
+<text x="762" y="779" text-anchor="start" font-weight="600" font-size="17" fill="#52657D">注意力与信息流</text>
+<text x="1199" y="779" text-anchor="start" font-weight="600" font-size="17" fill="#52657D">梯度路径</text>
+<path d="M68 793L1530 793" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="68" y="830" text-anchor="start" font-weight="500" font-size="18" fill="#14253E">原版 MoT  ·  Meta</text>
+<text x="415" y="830" text-anchor="start" font-weight="500" font-size="18" fill="#14253E">按模态对称拆分</text>
+<text x="762" y="830" text-anchor="start" font-weight="500" font-size="18" fill="#14253E">全序列自注意力，按任务设掩码</text>
+<text x="1199" y="830" text-anchor="start" font-weight="500" font-size="18" fill="#14253E">可跨模态回传</text>
+<text x="68" y="873" text-anchor="start" font-weight="600" font-size="18" fill="#5046B9">π₁ MoT  ·  Physical Intelligence</text>
+<text x="415" y="873" text-anchor="start" font-weight="600" font-size="18" fill="#5046B9">按功能拆分为一主干、两专家</text>
+<text x="762" y="873" text-anchor="start" font-weight="600" font-size="18" fill="#5046B9">单向读取主干 KV，专家内非对称掩码</text>
+<text x="1199" y="873" text-anchor="start" font-weight="600" font-size="18" fill="#5046B9">知识隔离，专家梯度止于 KV</text>
+</svg></body></html>

@@ -1,0 +1,389 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>π₁ 全流程关键变量与张量维度（Tensor Shape / Size）变化图</title>
+<style>body{margin:0;overflow:hidden;background:#F6F9FC;font-family:"PingFang SC","Hiragino Sans GB","STHeiti",-apple-system,sans-serif}svg{display:block;width:100vw;height:100vh}.mono{font-family:"SF Mono",Menlo,monospace}</style>
+<body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" role="img" aria-label="π₁ 全流程关键变量与张量维度（Tensor Shape / Size）变化图"><desc>沿四个阶段追踪五条数据流。部署时，生成专家的查询长度从 T + S_vid 缩短到 T。视觉缓存每秒只替换一帧，文本长度仍会影响总显存。</desc><defs>
+<filter id="shade" x="-10%" y="-15%" width="120%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#213A60" flood-opacity=".055"/></filter>
+<marker id="a52657D" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#52657D"/></marker>
+<marker id="a5046B9" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#5046B9"/></marker>
+<marker id="a304DA9" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#304DA9"/></marker>
+<marker id="a16824F" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#16824F"/></marker>
+<marker id="a007969" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#007969"/></marker>
+<marker id="aC62E58" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#C62E58"/></marker>
+<marker id="aAC5908" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#AC5908"/></marker>
+<marker id="a14253E" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#14253E"/></marker>
+<marker id="aFFFFFF" viewBox="0 0 11 10" refX="10" refY="5" orient="auto" markerWidth="11" markerHeight="10" markerUnits="userSpaceOnUse"><path d="M0 0L11 5L0 10Z" fill="#FFFFFF"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="960" rx="0" fill="#F6F9FC" stroke="none" stroke-width="1.3" />
+<path d="M46 42l7 -16" fill="none" stroke="#5046B9" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M56 42l7 -16" fill="none" stroke="#304DA9" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M66 42l7 -16" fill="none" stroke="#007969" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="94" y="40" text-anchor="start" font-weight="650" font-size="16" fill="#304DA9">PHYSICAL INTELLIGENCE    /    π₁    ·    模型原理图解</text>
+<rect x="1293" y="30" width="29" height="6" rx="3" fill="#D1DBEA" stroke="none" stroke-width="1.3" />
+<rect x="1328" y="30" width="29" height="6" rx="3" fill="#D1DBEA" stroke="none" stroke-width="1.3" />
+<rect x="1363" y="30" width="29" height="6" rx="3" fill="#D1DBEA" stroke="none" stroke-width="1.3" />
+<rect x="1398" y="30" width="29" height="6" rx="3" fill="#D1DBEA" stroke="none" stroke-width="1.3" />
+<rect x="1433" y="30" width="29" height="6" rx="3" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<text x="1556" y="40" text-anchor="end" font-weight="600" font-size="18" fill="#304DA9" class="mono">05 / 05</text>
+<text x="44" y="94" text-anchor="start" font-weight="680" font-size="36" fill="#14253E" data-max="1510">π₁ 全流程关键变量与张量维度（Tensor Shape / Size）变化图</text>
+<path d="M44 918L1556 918" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="44" y="945" text-anchor="start" font-weight="500" font-size="15" fill="#52657D">π₁ 论文 §3.1–3.4  /  Qwen3-8B config.json  ·  假设沿用基座层数、头维与词表。<tspan class="var-tok" data-var="H_q'">H_q′</tspan> 为生成专家查询头数，<tspan class="var-tok" data-var="+4 s">+4 s</tspan> 为官网示例。</text>
+<text x="1556" y="945" text-anchor="end" font-weight="600" font-size="15" fill="#304DA9">张量维度与显存</text>
+<rect x="1187" y="63" width="369" height="37" rx="18.5" fill="#F6F9FC" stroke="none" stroke-width="1.3" />
+<text x="1371.5" y="87.62" text-anchor="middle" font-weight="600" font-size="18" fill="#52657D" data-max="359">按基座配置推导  ·  专家张量为示意</text>
+<rect x="44" y="116" width="1512" height="102" rx="18" fill="#FFFFFF" stroke="#D8E2ED" stroke-width="1.5" filter="url(#shade)"/>
+<rect x="62" y="128" width="110" height="32" rx="16.0" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<text x="117.0" y="149.44" text-anchor="middle" font-weight="600" font-size="16" fill="#FFFFFF" data-max="100">实证参数</text>
+<text x="189" y="150" text-anchor="start" font-weight="650" font-size="18" fill="#304DA9">Qwen3-8B</text>
+<text x="305" y="150" text-anchor="start" font-weight="600" font-size="16" fill="#14253E" class="mono" data-max="712"><tspan class="var-tok" data-var="D_vlm">D_vlm</tspan> = <tspan class="var-tok" data-var="D_vlm">4096</tspan>  <tspan class="var-tok" data-var="L">L</tspan> = <tspan class="var-tok" data-var="L">36</tspan>  <tspan class="var-tok" data-var="H_q">H_q</tspan> = <tspan class="var-tok" data-var="H_q">32</tspan>  <tspan class="var-tok" data-var="H_kv">H_kv</tspan> = <tspan class="var-tok" data-var="H_kv">8</tspan>  <tspan class="var-tok" data-var="d_h">d_h</tspan> = <tspan class="var-tok" data-var="d_h">128</tspan>  <tspan class="var-tok" data-var="V">V</tspan> = <tspan class="var-tok" data-var="V">151,936</tspan></text>
+<text x="1020" y="150" text-anchor="start" font-weight="600" font-size="17" fill="#304DA9"><tspan class="var-tok" data-var="GQA 4:1">GQA 4:1</tspan></text>
+<path d="M1113 132L1113 156" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1131" y="150" text-anchor="start" font-weight="620" font-size="17" fill="#304DA9" data-max="407">π₁  ·  <tspan class="var-tok" data-var="16×16">ViT-g/16</tspan>  (<tspan class="var-tok" data-var="16×16">16×16</tspan> Patch)   /   <tspan class="var-tok" data-var="6">1 Hz</tspan> × <tspan class="var-tok" data-var="6">6</tspan> 帧</text>
+<path d="M63 166L1536 166" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="62" y="175" width="110" height="32" rx="16" fill="#F6F9FC" stroke="#D8E2ED" stroke-width="1.3" />
+<text x="117" y="197" text-anchor="middle" font-weight="650" font-size="16" fill="#52657D">符号变量</text>
+<text x="189" y="197" text-anchor="start" font-weight="550" font-size="16" fill="#52657D" data-max="1348"><tspan class="var-tok" data-var="B">B</tspan> 批量　<tspan class="var-tok" data-var="N_cam">N_cam</tspan> 视角数　<tspan class="var-tok" data-var="H">H</tspan>×<tspan class="var-tok" data-var="W">W</tspan> 可变分辨率　<tspan class="var-tok" data-var="N_v">N_v</tspan> 每帧每视角 Token 数　<tspan class="var-tok" data-var="T">T</tspan> 动作步数　<tspan class="var-tok" data-var="d">d</tspan> 动作维度　<tspan class="var-tok" data-var="D_vit">D_vit</tspan> / <tspan class="var-tok" data-var="D_gen">D_gen</tspan> / <tspan class="var-tok" data-var="D_val">D_val</tspan> 隐藏维度　<tspan class="var-tok" data-var="S_vid">S_vid</tspan> 视频隐变量数　<tspan class="var-tok" data-var="K_bins">K_bins</tspan> 价值分桶数</text>
+<rect x="65" y="232" width="30" height="26" rx="6" fill="#14253E" stroke="none" stroke-width="1.3" />
+<text x="80" y="251" text-anchor="middle" font-weight="650" font-size="16" fill="#FFFFFF" class="mono">1</text>
+<text x="107" y="252" text-anchor="start" font-weight="650" font-size="20" fill="#14253E" data-max="269">多模态输入与查询</text>
+<rect x="420" y="232" width="30" height="26" rx="6" fill="#14253E" stroke="none" stroke-width="1.3" />
+<text x="435" y="251" text-anchor="middle" font-weight="650" font-size="16" fill="#FFFFFF" class="mono">2</text>
+<text x="462" y="252" text-anchor="start" font-weight="650" font-size="20" fill="#14253E" data-max="324">编码与投影</text>
+<rect x="830" y="232" width="30" height="26" rx="6" fill="#14253E" stroke="none" stroke-width="1.3" />
+<text x="845" y="251" text-anchor="middle" font-weight="650" font-size="16" fill="#FFFFFF" class="mono">3</text>
+<text x="872" y="252" text-anchor="start" font-weight="650" font-size="20" fill="#14253E" data-max="328">主干、共享 KV 与专家注意力</text>
+<rect x="1244" y="232" width="30" height="26" rx="6" fill="#14253E" stroke="none" stroke-width="1.3" />
+<text x="1259" y="251" text-anchor="middle" font-weight="650" font-size="16" fill="#FFFFFF" class="mono">4</text>
+<text x="1286" y="252" text-anchor="start" font-weight="650" font-size="20" fill="#14253E" data-max="248">输出与更新</text>
+<rect x="44" y="270" width="1512" height="80" rx="14" fill="#FFFFFF" stroke="#D9D5FA" stroke-width="1.3" />
+<rect x="44" y="282" width="6" height="56" rx="3" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<path d="M387 321L410 321" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a5046B9)"/>
+<path d="M797 321L820 321" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a5046B9)"/>
+<path d="M1211 321L1234 321" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a5046B9)"/>
+<text data-stage="11" x="65" y="296" text-anchor="start" font-weight="600" font-size="18" fill="#5046B9" data-max="312">多视角图像  ·  VIDEO</text>
+<rect data-stage="11" x="65" y="307" width="312" height="32" rx="9" fill="#F0EFFF" stroke="none" stroke-width="1.3" />
+<text data-stage="11" x="221.0" y="329" text-anchor="middle" font-weight="600" font-size="17" fill="#5046B9" class="mono" data-max="300">[<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="6">6</tspan>, <tspan class="var-tok" data-var="N_cam">N_cam</tspan>, <tspan class="var-tok" data-var="H">H</tspan>, <tspan class="var-tok" data-var="W">W</tspan>, <tspan class="var-tok" data-var="3">3</tspan>]</text>
+<text data-stage="12" x="420" y="296" text-anchor="start" font-weight="600" font-size="17" fill="#14253E" data-max="367"><tspan class="var-tok" data-var="16×16">ViT-g/16</tspan>  ·  NaViT 打包</text>
+<rect data-stage="12" x="420" y="307" width="367" height="32" rx="9" fill="#F0EFFF" stroke="none" stroke-width="1.3" />
+<text data-stage="12" x="603.5" y="329" text-anchor="middle" font-weight="600" font-size="17" fill="#5046B9" class="mono" data-max="355">[<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="6">6</tspan>·<tspan class="var-tok" data-var="N_cam">N_cam</tspan>·<tspan class="var-tok" data-var="N_p">N_p</tspan>, <tspan class="var-tok" data-var="D_vit">D_vit</tspan>]</text>
+<text data-stage="13" x="830" y="296" text-anchor="start" font-weight="600" font-size="17" fill="#14253E" data-max="371">投影到 VLM  ·  <tspan class="var-tok" data-var="N_p">N_p</tspan> = (<tspan class="var-tok" data-var="H">H</tspan>/<tspan class="var-tok" data-var="16×16">16</tspan>)(<tspan class="var-tok" data-var="W">W</tspan>/<tspan class="var-tok" data-var="16×16">16</tspan>)</text>
+<rect data-stage="13" x="830" y="307" width="371" height="32" rx="9" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<text data-stage="13" x="1015.5" y="329" text-anchor="middle" font-weight="600" font-size="18" fill="#FFFFFF" class="mono" data-max="359">[<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="S_vis">S_vis</tspan>, <tspan class="var-tok" data-var="D_vlm">4096</tspan>]</text>
+<text data-stage="14" x="1244" y="296" text-anchor="start" font-weight="600" font-size="17" fill="#14253E" data-max="291">视觉序列  ·  等长视角示例</text>
+<rect data-stage="14" x="1244" y="307" width="291" height="32" rx="9" fill="#F0EFFF" stroke="none" stroke-width="1.3" />
+<text data-stage="14" x="1389.5" y="329" text-anchor="middle" font-weight="600" font-size="17" fill="#5046B9" class="mono" data-max="279"><tspan class="var-tok" data-var="S_vis">S_vis</tspan> = <tspan class="var-tok" data-var="6">6</tspan>·<tspan class="var-tok" data-var="N_cam">N_cam</tspan>·<tspan class="var-tok" data-var="N_v">N_v</tspan></text>
+<rect x="44" y="358" width="1512" height="80" rx="14" fill="#FFFFFF" stroke="#D9D5FA" stroke-width="1.3" />
+<rect x="44" y="370" width="6" height="56" rx="3" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<path d="M387 410L410 410" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a5046B9)"/>
+<path d="M797 410L820 410" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a5046B9)"/>
+<path d="M1211 410L1234 410" fill="none" stroke="#5046B9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a5046B9)"/>
+<text data-stage="21" x="65" y="384" text-anchor="start" font-weight="600" font-size="18" fill="#5046B9" data-max="312">文本前缀 ID + 推理及离散动作 ID</text>
+<rect data-stage="21" x="65" y="395" width="312" height="32" rx="9" fill="#F0EFFF" stroke="none" stroke-width="1.3" />
+<text data-stage="21" x="221.0" y="417" text-anchor="middle" font-weight="600" font-size="17" fill="#5046B9" class="mono" data-max="300">[<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="S_pre">S_pre</tspan>] + [<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="S_out">S_out</tspan>]</text>
+<text data-stage="22" x="420" y="384" text-anchor="start" font-weight="600" font-size="17" fill="#14253E" data-max="367">Token Embedding  ·  前缀与输出</text>
+<rect data-stage="22" x="420" y="395" width="367" height="32" rx="9" fill="#F0EFFF" stroke="none" stroke-width="1.3" />
+<text data-stage="22" x="603.5" y="417" text-anchor="middle" font-weight="600" font-size="16" fill="#5046B9" class="mono" data-max="355">[<tspan class="var-tok" data-var="B">B</tspan>,<tspan class="var-tok" data-var="S_pre">S_pre</tspan>,<tspan class="var-tok" data-var="D_vlm">4096</tspan>] / [<tspan class="var-tok" data-var="B">B</tspan>,<tspan class="var-tok" data-var="S_out">S_out</tspan>,<tspan class="var-tok" data-var="D_vlm">4096</tspan>]</text>
+<text data-stage="23" x="830" y="384" text-anchor="start" font-weight="600" font-size="17" fill="#14253E" data-max="371">拼接  ·  <tspan class="var-tok" data-var="S_ctx">S_ctx</tspan> = <tspan class="var-tok" data-var="S_pre">S_pre</tspan> + <tspan class="var-tok" data-var="S_vis">S_vis</tspan> + <tspan class="var-tok" data-var="S_out">S_out</tspan></text>
+<rect data-stage="23" x="830" y="395" width="371" height="32" rx="9" fill="#5046B9" stroke="none" stroke-width="1.3" />
+<text data-stage="23" x="1015.5" y="417" text-anchor="middle" font-weight="600" font-size="18" fill="#FFFFFF" class="mono" data-max="359">[<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="S_ctx">S_ctx</tspan>, <tspan class="var-tok" data-var="D_vlm">4096</tspan>]</text>
+<text data-stage="24" x="1244" y="384" text-anchor="start" font-weight="600" font-size="17" fill="#14253E" data-max="291"><tspan class="var-tok" data-var="L">36</tspan> 层主干 → 输出位置 Logits</text>
+<rect data-stage="24" x="1244" y="395" width="291" height="32" rx="9" fill="#F0EFFF" stroke="none" stroke-width="1.3" />
+<text data-stage="24" x="1389.5" y="417" text-anchor="middle" font-weight="600" font-size="17" fill="#5046B9" class="mono" data-max="279">[<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="S_out">S_out</tspan>, <tspan class="var-tok" data-var="V">151936</tspan>]</text>
+<rect x="44" y="446" width="1512" height="88" rx="14" fill="#FFFFFF" stroke="#C9D7F9" stroke-width="1.3" />
+<rect x="44" y="458" width="6" height="64" rx="3" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<path d="M387 498L410 498" fill="none" stroke="#304DA9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a304DA9)"/>
+<path d="M797 498L820 498" fill="none" stroke="#304DA9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a304DA9)"/>
+<path d="M1211 498L1234 498" fill="none" stroke="#304DA9" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a304DA9)"/>
+<text data-stage="31" x="65" y="476" text-anchor="start" font-weight="600" font-size="18" fill="#304DA9" data-max="312">共享滚动 <tspan class="var-tok" data-var="K / V">KV</tspan>  ·  各层输入</text>
+<rect data-stage="31" x="65" y="487" width="312" height="32" rx="9" fill="#EAF0FF" stroke="none" stroke-width="1.3" />
+<text data-stage="31" x="221.0" y="509" text-anchor="middle" font-weight="600" font-size="17" fill="#304DA9" class="mono" data-max="300">[<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="S_ctx">S_ctx</tspan>, <tspan class="var-tok" data-var="D_vlm">4096</tspan>]</text>
+<text data-stage="32" x="420" y="476" text-anchor="start" font-weight="600" font-size="17" fill="#14253E" data-max="367"><tspan class="var-tok" data-var="GQA 4:1">GQA</tspan> 投影  ·  单层 <tspan class="var-tok" data-var="K / V">K</tspan>、<tspan class="var-tok" data-var="K / V">V</tspan> 各为</text>
+<rect data-stage="32" x="420" y="487" width="367" height="32" rx="9" fill="#EAF0FF" stroke="none" stroke-width="1.3" />
+<text data-stage="32" x="603.5" y="509" text-anchor="middle" font-weight="600" font-size="17" fill="#304DA9" class="mono" data-max="355">[<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="H_kv">8</tspan>, <tspan class="var-tok" data-var="S_ctx">S_ctx</tspan>, <tspan class="var-tok" data-var="d_h">128</tspan>]</text>
+<text data-stage="33" x="830" y="476" text-anchor="start" font-weight="600" font-size="17" fill="#14253E" data-max="371"><tspan class="var-tok" data-var="L">36</tspan> 层合计  ·  第二维区分 <tspan class="var-tok" data-var="K / V">K</tspan> 与 <tspan class="var-tok" data-var="K / V">V</tspan></text>
+<rect data-stage="33" x="830" y="487" width="371" height="32" rx="9" fill="#304DA9" stroke="none" stroke-width="1.3" />
+<text data-stage="33" x="1015.5" y="509" text-anchor="middle" font-weight="600" font-size="17" fill="#FFFFFF" class="mono" data-max="359">[<tspan class="var-tok" data-var="L">36</tspan>, <tspan class="var-tok" data-var="2">2</tspan>, <tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="H_kv">8</tspan>, <tspan class="var-tok" data-var="S_ctx">S_ctx</tspan>, <tspan class="var-tok" data-var="d_h">128</tspan>]</text>
+<text data-stage="34" x="1244" y="475" text-anchor="start" font-weight="600" font-size="18" fill="#304DA9" data-max="291">每秒替换视觉窗口的 <tspan class="var-tok" data-var="1/6">1/6</tspan></text>
+<rect x="1244" y="487" width="42" height="11" rx="3" fill="#304DA9" stroke="none" stroke-width="1.3" data-stage="34"/>
+<rect x="1293" y="487" width="42" height="11" rx="3" fill="#304DA9" stroke="none" stroke-width="1.3" data-stage="34"/>
+<rect x="1342" y="487" width="42" height="11" rx="3" fill="#304DA9" stroke="none" stroke-width="1.3" data-stage="34"/>
+<rect x="1391" y="487" width="42" height="11" rx="3" fill="#304DA9" stroke="none" stroke-width="1.3" data-stage="34"/>
+<rect x="1440" y="487" width="42" height="11" rx="3" fill="#304DA9" stroke="none" stroke-width="1.3" data-stage="34"/>
+<rect x="1489" y="487" width="42" height="11" rx="3" fill="#007969" stroke="none" stroke-width="1.3" data-stage="34"/>
+<text data-stage="34" x="1244" y="522" text-anchor="start" font-weight="600" font-size="16" fill="#52657D" data-max="291">换入与换出各 <tspan class="var-tok" data-var="N_cam">N_cam</tspan>·<tspan class="var-tok" data-var="N_v">N_v</tspan> 个 Token</text>
+<rect x="44" y="542" width="1512" height="179" rx="14" fill="#FFFFFF" stroke="#B6E6DE" stroke-width="1.3" />
+<rect x="44" y="554" width="6" height="155" rx="3" fill="#007969" stroke="none" stroke-width="1.3" />
+<path d="M387 595L410 595" fill="none" stroke="#007969" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a007969)"/>
+<path d="M797 595L820 595" fill="none" stroke="#007969" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a007969)"/>
+<path d="M1211 595L1234 595" fill="none" stroke="#007969" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a007969)"/>
+<path d="M387 681L410 681" fill="none" stroke="#007969" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a007969)"/>
+<path d="M1211 681L1234 681" fill="none" stroke="#007969" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a007969)"/>
+<path d="M808 595V680H820" fill="none" stroke="#007969" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a007969)"/>
+<path d="M792 703H808V680" fill="none" stroke="#007969" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="808" cy="680" r="3.4" fill="#007969"/>
+<circle cx="808" cy="595" r="3.4" fill="#007969"/>
+<path d="M65 623L377 623" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M420 623L787 623" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1244 623L1535 623" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text data-stage="41" x="65" y="568" text-anchor="start" font-weight="600" font-size="18" fill="#007969" data-max="312">生成专家  ·  加噪动作与时间步</text>
+<rect data-stage="41" x="65" y="579" width="312" height="32" rx="9" fill="#E4F7F3" stroke="none" stroke-width="1.3" />
+<text data-stage="41" x="221.0" y="601" text-anchor="middle" font-weight="600" font-size="17" fill="#007969" class="mono" data-max="300"><tspan class="var-tok" data-var="a_τ">a_τ</tspan> [<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="T">T</tspan>, <tspan class="var-tok" data-var="d">d</tspan>]   <tspan class="var-tok" data-var="τ">τ</tspan> [<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="1">1</tspan>]</text>
+<text data-stage="42" x="420" y="568" text-anchor="start" font-weight="600" font-size="17" fill="#14253E" data-max="367">连续投影 + AdaRMSNorm 时间调制</text>
+<rect data-stage="42" x="420" y="579" width="367" height="32" rx="9" fill="#E4F7F3" stroke="none" stroke-width="1.3" />
+<text data-stage="42" x="603.5" y="601" text-anchor="middle" font-weight="600" font-size="17" fill="#007969" class="mono" data-max="355">[<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="T">T</tspan>, <tspan class="var-tok" data-var="D_gen">D_gen</tspan>]</text>
+<text data-stage="44" x="1244" y="568" text-anchor="start" font-weight="600" font-size="17" fill="#14253E" data-max="291"><tspan class="var-tok" data-var="v_a">v_a</tspan> [<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="T">T</tspan>, <tspan class="var-tok" data-var="d">d</tspan>] → ODE 积分</text>
+<rect data-stage="44" x="1244" y="579" width="291" height="32" rx="9" fill="#007969" stroke="none" stroke-width="1.3" />
+<text data-stage="44" x="1389.5" y="601" text-anchor="middle" font-weight="600" font-size="18" fill="#FFFFFF" class="mono" data-max="279"><tspan class="var-tok" data-var="a'">a′</tspan> [<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="T">T</tspan>, <tspan class="var-tok" data-var="d">d</tspan>]</text>
+<text data-stage="41v" x="65" y="655" text-anchor="start" font-weight="600" font-size="18" fill="#007969" data-max="312">未来视频  ·  <tspan class="var-tok" data-var="+4 s">+4 s</tspan> 示例，仅训练</text>
+<rect data-stage="41v" x="65" y="667" width="312" height="32" rx="9" fill="#E4F7F3" stroke="none" stroke-width="1.3" />
+<text data-stage="41v" x="221.0" y="689" text-anchor="middle" font-weight="600" font-size="16" fill="#007969" class="mono" data-max="300">[<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="T_f">T_f</tspan>, <tspan class="var-tok" data-var="N_cam">N_cam</tspan>, <tspan class="var-tok" data-var="H_f">H_f</tspan>, <tspan class="var-tok" data-var="W_f">W_f</tspan>, <tspan class="var-tok" data-var="3">3</tspan>]</text>
+<text data-stage="42v" x="420" y="647" text-anchor="start" font-weight="600" font-size="17" fill="#14253E" data-max="367">冻结 Video VAE → 展平、加噪与投影</text>
+<rect data-stage="42v" x="420" y="653" width="367" height="32" rx="9" fill="#E4F7F3" stroke="none" stroke-width="1.3" />
+<text data-stage="42v" x="603.5" y="675" text-anchor="middle" font-weight="600" font-size="16" fill="#007969" class="mono" data-max="355">[<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="t_f">t_f</tspan>, <tspan class="var-tok" data-var="N_cam">N_cam</tspan>, <tspan class="var-tok" data-var="h_f">h_f</tspan>, <tspan class="var-tok" data-var="w_f">w_f</tspan>, <tspan class="var-tok" data-var="c_vae">c_vae</tspan>]</text>
+<rect x="420" y="687" width="367" height="30" rx="10" fill="transparent" stroke="none" stroke-width="1.3" data-stage="42p"/>
+<text data-stage="42p" x="603" y="709" text-anchor="middle" font-weight="600" font-size="17" fill="#007969" class="mono">→ [<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="S_vid">S_vid</tspan>, <tspan class="var-tok" data-var="D_gen">D_gen</tspan>]</text>
+<text data-stage="43" x="830" y="568" text-anchor="start" font-weight="600" font-size="17" fill="#007969" data-max="371"><tspan class="var-tok" data-var="Q_gen">Q_gen</tspan>  ·  推理时只保留动作查询</text>
+<rect data-stage="43" x="830" y="579" width="371" height="32" rx="9" fill="#007969" stroke="none" stroke-width="1.3" />
+<text data-stage="43" x="1015.5" y="601" text-anchor="middle" font-weight="600" font-size="17" fill="#FFFFFF" class="mono" data-max="359">[<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="H_q'">H_q′</tspan>, <tspan class="var-tok" data-var="T">T</tspan>, <tspan class="var-tok" data-var="d_h">128</tspan>]</text>
+<text data-stage="43v" x="830" y="650" text-anchor="start" font-weight="600" font-size="17" fill="#14253E" data-max="371"><tspan class="var-tok" data-var="Q_gen">Q_gen</tspan>  ·  训练时联合处理动作与视频</text>
+<rect data-stage="43v" x="830" y="661" width="371" height="32" rx="9" fill="#E4F7F3" stroke="none" stroke-width="1.3" />
+<text data-stage="43v" x="1015.5" y="683" text-anchor="middle" font-weight="600" font-size="17" fill="#007969" class="mono" data-max="359">[<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="H_q'">H_q′</tspan>, <tspan class="var-tok" data-var="T">T</tspan>+<tspan class="var-tok" data-var="S_vid">S_vid</tspan>, <tspan class="var-tok" data-var="d_h">128</tspan>]</text>
+<text data-stage="43v" x="830" y="713" text-anchor="start" font-weight="600" font-size="16" fill="#304DA9" data-max="371">读取 VLM <tspan class="var-tok" data-var="K / V">KV</tspan> (<tspan class="var-tok" data-var="S_ctx">S_ctx</tspan>) ∥ Gen <tspan class="var-tok" data-var="K / V">KV</tspan></text>
+<text data-stage="44v" x="1244" y="655" text-anchor="start" font-weight="600" font-size="17" fill="#007969" data-max="291">视频速度场  ·  推理时跳过</text>
+<rect data-stage="44v" x="1244" y="667" width="291" height="32" rx="9" fill="#E4F7F3" stroke="none" stroke-width="1.3" />
+<text data-stage="44v" x="1389.5" y="689" text-anchor="middle" font-weight="600" font-size="17" fill="#007969" class="mono" data-max="279"><tspan class="var-tok" data-var="v_z">v_z</tspan> [<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="S_vid">S_vid</tspan>, <tspan class="var-tok" data-var="c_vae">c_vae</tspan>]</text>
+<rect x="44" y="729" width="1512" height="81" rx="14" fill="#FFFFFF" stroke="#F6DAA7" stroke-width="1.3" />
+<rect x="44" y="741" width="6" height="57" rx="3" fill="#AC5908" stroke="none" stroke-width="1.3" />
+<path d="M387 781L410 781" fill="none" stroke="#AC5908" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#aAC5908)"/>
+<path d="M797 781L820 781" fill="none" stroke="#AC5908" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#aAC5908)"/>
+<path d="M1211 781L1234 781" fill="none" stroke="#AC5908" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#aAC5908)"/>
+<text data-stage="51" x="65" y="755" text-anchor="start" font-weight="600" font-size="18" fill="#AC5908" data-max="312">价值专家  ·  状态 / 动作查询</text>
+<rect data-stage="51" x="65" y="766" width="312" height="32" rx="9" fill="#FFF4DF" stroke="none" stroke-width="1.3" />
+<text data-stage="51" x="221.0" y="788" text-anchor="middle" font-weight="600" font-size="17" fill="#AC5908" class="mono" data-max="300">[<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="S_val">S_val</tspan>, <tspan class="var-tok" data-var="D_val">D_val</tspan>]</text>
+<text data-stage="52" x="420" y="755" text-anchor="start" font-weight="600" font-size="17" fill="#14253E" data-max="367">单向读取主干 <tspan class="var-tok" data-var="K / V">KV</tspan>  ·  与生成专家共享</text>
+<rect data-stage="52" x="420" y="766" width="367" height="32" rx="9" fill="#EAF0FF" stroke="none" stroke-width="1.3" />
+<text data-stage="52" x="603.5" y="788" text-anchor="middle" font-weight="600" font-size="17" fill="#304DA9" class="mono" data-max="355">[<tspan class="var-tok" data-var="L">36</tspan>, <tspan class="var-tok" data-var="2">2</tspan>, <tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="H_kv">8</tspan>, <tspan class="var-tok" data-var="S_ctx">S_ctx</tspan>, <tspan class="var-tok" data-var="d_h">128</tspan>]</text>
+<text data-stage="53" x="830" y="755" text-anchor="start" font-weight="600" font-size="17" fill="#14253E" data-max="371"><tspan class="var-tok" data-var="V(s)">V(s)</tspan> 和 <tspan class="var-tok" data-var="Q(s,a)">Q(s,a)</tspan>  ·  分布输出各为</text>
+<rect data-stage="53" x="830" y="766" width="371" height="32" rx="9" fill="#FFF4DF" stroke="none" stroke-width="1.3" />
+<text data-stage="53" x="1015.5" y="788" text-anchor="middle" font-weight="600" font-size="17" fill="#AC5908" class="mono" data-max="359">[<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="K_bins">K_bins</tspan>]</text>
+<text data-stage="54" x="1244" y="755" text-anchor="start" font-weight="600" font-size="17" fill="#14253E" data-max="291">优势分位数 <tspan class="var-tok" data-var="Advantage q">q</tspan>  ·  回写策略条件</text>
+<rect data-stage="54" x="1244" y="766" width="291" height="32" rx="9" fill="#AC5908" stroke="none" stroke-width="1.3" />
+<text data-stage="54" x="1389.5" y="788" text-anchor="middle" font-weight="600" font-size="17" fill="#FFFFFF" class="mono" data-max="279"><tspan class="var-tok" data-var="Advantage q">Advantage q</tspan> [<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="1">1</tspan>]</text>
+<rect x="44" y="823" width="1512" height="82" rx="18" fill="#FFFFFF" stroke="#D8E2ED" stroke-width="1.5" filter="url(#shade)"/>
+<path d="M510 839L510 888" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1021 839L1021 888" fill="none" stroke="#D8E2ED" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="64" y="836" width="66" height="27" rx="13.5" fill="#AC5908" stroke="none" stroke-width="1.3" />
+<text x="97.0" y="854.94" text-anchor="middle" font-weight="600" font-size="16" fill="#FFFFFF" data-max="56">训练</text>
+<text x="142" y="856" text-anchor="start" font-weight="630" font-size="18" fill="#14253E">动作 + 视频 + 价值专家</text>
+<g transform="translate(66 870) scale(0.72)">
+<path d="M12 10A5 5 0 1 0 2 10A5 5 0 1 0 12 10M12 23A5 5 0 1 0 2 23A5 5 0 1 0 12 23M11 13L29 26M11 20L29 6" fill="none" stroke="#C62E58" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="99" y="889" text-anchor="start" font-weight="600" font-size="16" fill="#C62E58" data-max="400">Stop-Gradient  ·  两个专家均在主干 <tspan class="var-tok" data-var="K / V">KV</tspan> 处截断梯度</text>
+<rect x="532" y="836" width="66" height="27" rx="13.5" fill="#007969" stroke="none" stroke-width="1.3" />
+<text x="565.0" y="854.94" text-anchor="middle" font-weight="600" font-size="16" fill="#FFFFFF" data-max="56">推理</text>
+<text x="611" y="856" text-anchor="start" font-weight="620" font-size="18" fill="#007969"><tspan class="var-tok" data-var="S_vid">S_vid</tspan> = <tspan class="var-tok" data-var="S_vid">0</tspan>，关闭价值专家</text>
+<text x="532" y="889" text-anchor="start" font-weight="550" font-size="17" fill="#14253E">视觉窗口固定 <tspan class="var-tok" data-var="6">6</tspan> 帧，高频输出动作块 <tspan class="var-tok" data-var="a'">a′</tspan> [<tspan class="var-tok" data-var="B">B</tspan>, <tspan class="var-tok" data-var="T">T</tspan>, <tspan class="var-tok" data-var="d">d</tspan>]</text>
+<text x="1042" y="856" text-anchor="start" font-weight="650" font-size="18" fill="#304DA9" data-max="494">主干 <tspan class="var-tok" data-var="K / V">KV</tspan> 估算  ·  <tspan class="var-tok" data-var="BF16">BF16</tspan> 每样本每 Token <tspan class="var-tok" data-var="144 KiB">144 KiB</tspan></text>
+<text x="1042" y="889" text-anchor="start" font-weight="500" font-size="16" fill="#52657D" data-max="494">固定视角与每帧长度、限制文本长度后，缓存与单步开销有上限。</text>
+</svg>
+<style>
+[hidden]{display:none!important}
+#tools,#tip,#drawer{box-sizing:border-box;position:fixed;color:#14253e;font:14px/1.55 "PingFang SC","Hiragino Sans GB",sans-serif}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #5178e3;outline-offset:2px}
+body.live svg [data-stage],body.live svg .var-tok{cursor:help;pointer-events:all}
+
+rect.stage-on{stroke:#6879d9;stroke-width:2px}
+#tools{z-index:1;display:flex;align-items:center;gap:14px;transform:translate(-100%,-50%);white-space:nowrap;color:#52657d;font-size:clamp(12px,1vw,15px)}
+#open{font-weight:600;color:#304da9;background:#fff;border:1px solid #c9d7f9;border-radius:20px;padding:4px 14px;box-shadow:0 2px 6px #213a6009}
+#open:hover,#close:hover,#unpin:hover,.entry:hover,.entry.active{background:#eaf0ff}
+#drawer,#tip{background:rgba(255,255,255,.975);border:1px solid #d2deef;box-shadow:0 10px 42px #162e5926,0 2px 5px #162e590b;backdrop-filter:blur(14px)}
+#tip{z-index:4;width:min(358px,calc(100vw - 20px));padding:16px 18px 12px;border-radius:16px;overflow:auto;overflow-wrap:anywhere;pointer-events:none;overscroll-behavior:contain}
+#tip.pinned{pointer-events:auto;border-color:#98afe8}
+.row{display:flex;align-items:center;gap:9px}
+#symbol{font-size:19px;line-height:1.4;color:#273d85}
+#badge{background:#eaf0ff;color:#304da9;font-size:12px;font-weight:600;padding:3px 8px;border-radius:8px;white-space:nowrap}
+#badge[data-kind="符号变量"]{color:#745011;background:#fff4df}
+#badge[data-kind="衍生张量"]{color:#007969;background:#e4f7f3}
+#unpin,#close{margin-left:auto;font:22px/1 sans-serif;border-radius:50%;width:30px;height:30px;flex-shrink:0;color:#52657d}
+#scope,#hint,#matches{color:#60738b;font-size:12px}
+#scope{margin-top:3px}
+#formula{display:block;margin:10px 0;padding:9px 11px;background:#f1f5fc;border-radius:9px;font-weight:600;line-height:1.5;color:#273d85}
+#note{margin:7px 0 10px;color:#375374}
+#hint{display:block;border-top:1px solid #e1e8f1;padding-top:8px}
+#drawer{z-index:3;right:10px;width:min(356px,calc(100vw - 20px));display:flex;flex-direction:column;border-radius:18px;overflow:hidden}
+#drawer header{padding:15px 16px 10px;border-bottom:1px solid #e1e8f1}
+#drawer strong{font-size:18px}
+#search{box-sizing:border-box;width:100%;margin:11px 0 3px;padding:8px 12px;border-radius:9px;border:1px solid #ccd9eb;background:#f8fafc}
+#list{overflow:auto;padding:0 10px 12px;overscroll-behavior:contain;scrollbar-width:thin}
+#list h3{margin:0;position:sticky;top:0;background:white;padding:12px 10px 7px;font-size:13px;color:#304da9}
+.entry{width:100%;display:flex;align-items:baseline;gap:8px;justify-content:space-between;text-align:left;padding:8px 10px;border-radius:8px}
+.entry b{font-size:14px;color:#283f8b}
+.entry span{font-size:13px;color:#52657d}
+@media(max-width:930px),(max-height:530px){#tools span{display:none}#open{padding:2px 9px}}
+@media(max-width:580px),(max-height:330px){#open{font-size:10px;line-height:1.25;padding:0 6px}#tip{font-size:12px;padding:10px 12px}#symbol{font-size:15px}#drawer header{padding:7px 12px}#search{margin:5px 0;padding:4px 8px}}
+@media print{#tools,#drawer,#tip,#marks{display:none!important}.var-tok.active{text-decoration:none}rect.stage-on{stroke:none}}
+</style>
+<div id="tools" hidden><span>悬停查变量 · 点击固定</span><button id="open" aria-controls="drawer" aria-expanded="false">全部变量速查表</button></div>
+<aside id="drawer" hidden aria-label="全部变量速查表">
+<header><div class="row"><strong>全部变量速查表</strong><button id="close" aria-label="关闭速查表">×</button></div>
+<input type="search" id="search" autocomplete="off" aria-label="搜索变量" placeholder="搜索符号、数值或中文含义">
+<div id="matches" aria-live="polite"></div></header><div id="list"></div></aside>
+<div id="tip" role="tooltip" hidden>
+<div class="row"><strong class="mono" id="symbol"></strong><span id="badge"></span><button id="unpin" aria-label="取消固定" hidden>×</button></div>
+<div id="scope"></div><div class="mono" id="formula"></div><div id="meaning"></div><div id="note"></div><span id="hint"></span></div>
+<script id="tensor-data" type="application/json">{"terms": {"B": {"group": 0, "kind": "符号变量", "label": "批量大小", "value": "B = 同批样本数", "body": "形状的批量轴。沿此轴增加一个样本，会增加一份独立的上下文与动作序列。", "note": "训练按批组织样本，推理可合并多个请求。单台机器人也不必预设 B 的取值。"}, "D_vlm": {"group": 0, "kind": "实证参数", "label": "主干隐藏宽度", "value": "D_vlm = 4096", "body": "每个主干位置用 4096 个数表示。文本和投影后的视觉特征有相同宽度，才能沿序列轴拼接。", "note": "数值来自 Qwen3-8B 配置。图中假设 π₁ 沿用此宽度。"}, "L": {"group": 0, "kind": "实证参数", "label": "主干层数", "value": "L = 36", "body": "按 Qwen3-8B 配置，每层各保存自己的键和值。缓存随层数线性增长。", "note": "训练和推理经过同一组层。图中用 36 层估算推理缓存。"}, "H_q": {"group": 0, "kind": "实证参数", "label": "主干查询头数", "value": "H_q = 32", "body": "各查询头从不同角度检索上下文。按基座配置，32 × 128 = 4096。", "note": "训练和推理使用相同头数。生成专家的查询头数另用 H_q′ 表示。"}, "H_kv": {"group": 0, "kind": "实证参数", "label": "键值头数", "value": "H_kv = 8", "body": "主干每层有 8 个键头和 8 个值头。每组 4 个查询头共享一对键值头。", "note": "按基座配置，缓存只存 8 组键值，推理时无需为每个查询头各存一份。"}, "GQA 4:1": {"group": 0, "kind": "实证参数", "label": "分组查询注意力", "value": "H_q / H_kv = 32 / 8 = 4", "body": "每 4 个查询头共享一组 K、V。查询的多样性来自独立的查询投影。", "note": "相同层数、头维和精度下，KV 元素数为 32 组键值头方案的四分之一。"}, "d_h": {"group": 0, "kind": "实证参数", "label": "单个注意力头宽度", "value": "d_h = 128", "body": "主干每个头在每个位置有 128 维。图中专家查询也按可直接匹配主干键的宽度示意。", "note": "128 来自基座配置。专家内部是否另有对齐投影尚未确认。"}, "V": {"group": 0, "kind": "实证参数", "label": "基座词表大小", "value": "V = 151,936", "body": "Qwen3-8B 输出层对每个预测位置给出 151,936 个分数。这里的 V 表示词表规模。", "note": "图中假定词表沿用基座配置。π₁ 动作词表是否扩展尚未确认。"}, "6": {"group": 0, "kind": "实证参数", "label": "视觉窗口帧数", "value": "1 Hz × 6 帧", "body": "每个时点含多个视角，当前帧和前 5 帧相隔 1 秒，首尾跨度为 5 秒。", "note": "推理窗口填满后每秒换一帧。只有每帧 Token 数一致时，视觉长度才恒定。"}, "16×16": {"group": 0, "kind": "实证参数", "label": "视觉图块", "value": "ViT-g/16 · 16 × 16 像素", "body": "每个图块横纵各覆盖 16 个像素。对齐后的高和宽分别除以 16 得到图块网格。", "note": "训练与推理使用同一图块规格。输入分辨率可变，图块数也随之变化。"}, "3": {"group": 0, "kind": "实证参数", "label": "颜色通道", "value": "RGB = 3", "body": "图中按红、绿、蓝三个通道表示一个像素。最后一维为通道的写法是逻辑示意。", "note": "观测图像和未来监督帧都按 RGB 示意。推理无需未来帧。"}, "2": {"group": 0, "kind": "实证参数", "label": "两份缓存", "value": "2 = K + V 两组张量", "body": "堆叠后第二个轴区分键和值，每层各一份。这个维度不表示存储字节数。", "note": "训练中也计算键值。推理缓存估算还要乘每个元素的字节数。"}, "1": {"group": 0, "kind": "实证参数", "label": "标量轴", "value": "[B, 1]", "body": "批量中的每个样本各对应一个标量。保留长度为 1 的轴便于广播。", "note": "时间条件和优势分位数都可这样表示，具体实现也可压缩该轴。"}, "N_cam": {"group": 1, "kind": "符号变量", "label": "相机视角数", "value": "每个时点有 N_cam 个视角", "body": "一次采样同时采集的图像数，例如主相机和腕部相机。视角数与时间帧数分开计。", "note": "由机器人配置与可用相机决定。相同分辨率下，视角数加倍会使视觉序列加倍。"}, "H": {"group": 1, "kind": "符号变量", "label": "观测图像高度", "value": "H / 16 行 Patch", "body": "单张观测图像的像素行数。公式按高已对齐至 16 的倍数计算。", "note": "NaViT 可打包不同分辨率，实际按每幅图的有效高度计数。"}, "W": {"group": 1, "kind": "符号变量", "label": "观测图像宽度", "value": "W / 16 列 Patch", "body": "单张观测图像的像素列数。横向列数与纵向行数相乘得到图块总数。", "note": "训练和推理都可变分辨率。宽度变化会改变视觉计算量。"}, "N_p": {"group": 1, "kind": "衍生张量", "label": "原始图块数", "value": "N_p = (H / 16) × (W / 16)", "body": "每帧每视角进入视觉编码器的图块数。图像边长先按图块大小对齐。", "note": "编码后若再合并图块，进入主干的 N_v 可能小于 N_p。"}, "D_vit": {"group": 1, "kind": "符号变量", "label": "视觉编码器宽度", "value": "单图特征 [N_p, D_vit]", "body": "每个 Patch 经视觉编码后的特征维数。投影层把它对齐到主干宽度。", "note": "图中不预设 π₁ 定制 ViT 的确切隐藏维度。"}, "N_v": {"group": 1, "kind": "符号变量", "label": "每帧每视角视觉长度", "value": "等长时 N_v = S_vis / (6 × N_cam)", "body": "一个视角在一个采样时刻最终送入主干的视觉 Token 数。", "note": "若各视角或帧长度不同，要逐项求和，不能把图块数直接当作最终长度。"}, "S_vis": {"group": 1, "kind": "衍生张量", "label": "视觉序列总长度", "value": "S_vis = 6 × N_cam × N_v", "body": "将 6 个时点、所有视角的视觉向量沿序列轴排列。公式假设各视角等长。", "note": "推理只保留最近 6 帧。固定视角与单帧长度时，视觉缓存不随回合增长。"}, "S_pre": {"group": 2, "kind": "符号变量", "label": "前缀长度", "value": "前缀 ID [B, S_pre]", "body": "任务指令、计划、记忆、元数据和可选优势条件编码后的 Token 数。", "note": "计划与记忆可更新，文本前缀可能改变。缓存估算应考虑长度上限。"}, "S_out": {"group": 2, "kind": "符号变量", "label": "输出序列长度", "value": "输出 ID [B, S_out]", "body": "主干待预测的推理文本和离散动作位置数。图中只展示对应位置的输出分数。", "note": "训练可并行计算多个位置。推理按需逐步生成文本，连续动作走生成专家。"}, "S_ctx": {"group": 2, "kind": "衍生张量", "label": "主干上下文总长度", "value": "S_ctx = S_pre + S_vis + S_out", "body": "把前缀、视觉和已用输出位置沿序列维拼接。该轴同时决定每层缓存的长度。", "note": "图中是完整序列视图。推理只缓存已可见的位置，文本增长时总长度仍可变化。"}, "K / V": {"group": 3, "kind": "衍生张量", "label": "注意力键与值", "value": "每层各 [B, 8, S_ctx, 128]", "body": "查询与键 K 匹配得到注意力权重，再按权重汇聚值 V。两位专家都能单向读取主干键值。", "note": "训练时专家梯度止于共享接口。推理时复用已有主干状态。"}, "1/6": {"group": 3, "kind": "衍生张量", "label": "单次滚动量", "value": "每秒换入 N_cam × N_v 个 Token", "body": "窗口填满后，移除最旧时点的全部视角，再加入当前时点。", "note": "六帧等长时替换视觉部分的六分之一。文本前缀不参加这次驱逐。"}, "144 KiB": {"group": 3, "kind": "衍生张量", "label": "主干每样本每 Token 显存", "value": "36 × 2 × 8 × 128 × 2 B = 144 KiB/Token", "body": "依次乘层数、键值两份、键值头数、头维和 BF16 字节数。这里 B 指字节。", "note": "主干缓存约为 144 KiB × B × S_ctx，此处 B 为批量。未计专家、权重和分配开销。"}, "BF16": {"group": 3, "kind": "符号变量", "label": "估算用的数值精度", "value": "16 bit = 2 字节 / 元素", "body": "这里选用 BF16 计算主干缓存的理论占用。改变存储精度会改变字节数。", "note": "这是估算条件，π₁ 的实际服务精度未据此确定。"}, "T": {"group": 4, "kind": "符号变量", "label": "动作块步数", "value": "每块 T 个控制时点", "body": "一次生成的动作序列包含多少步。单步动作维数由 d 表示。", "note": "推理省去未来视频后，动作查询仍有 T 个位置。步数不等于秒数。"}, "d": {"group": 4, "kind": "符号变量", "label": "单步动作维度", "value": "每个时点 d 个控制量", "body": "由机器人自由度和控制表示决定，可包含关节、夹爪和底盘指令。", "note": "同一控制接口下，加噪动作、动作速度场和最终动作块都保留 d 维。"}, "τ": {"group": 4, "kind": "符号变量", "label": "流匹配时间", "value": "τ ∈ [0, 1]，形状 [B, 1]", "body": "表示样本处于噪声与目标之间的哪个位置，供归一化层调制特征。", "note": "训练采样时间条件，推理沿积分路径更新。它与机器人控制时钟分开计量。"}, "a_τ": {"group": 4, "kind": "衍生张量", "label": "加噪动作块", "value": "a_τ  [B, T, d]", "body": "流匹配路径上某个时刻的动作状态。投影后，每步由 d 维变为 D_gen 维。", "note": "训练从目标动作与噪声构造样本，推理从噪声开始逐步积分。"}, "D_gen": {"group": 4, "kind": "符号变量", "label": "生成专家隐藏维度", "value": "动作特征 [B, T, D_gen]", "body": "动作和视频经过各自投影后使用共同的特征宽度，便于联合处理。", "note": "推理去掉视频位置，动作隐藏宽度不变。具体数值以实现为准。"}, "T_f": {"group": 4, "kind": "符号变量", "label": "未来视频帧数", "value": "未来帧序列长度 T_f", "body": "预测时域内每个视角的未来图像数量，由采样率和时间跨度共同决定。", "note": "仅作训练监督。+4 s 为官网展示时点，不能据此推算帧数。"}, "H_f": {"group": 4, "kind": "符号变量", "label": "未来帧高度", "value": "未来图像 H_f × W_f", "body": "冻结视频 VAE 输入的像素高度，可与当前观测高度 H 不同。", "note": "仅训练使用，压缩后对应潜空间高度 h_f。"}, "W_f": {"group": 4, "kind": "符号变量", "label": "未来帧宽度", "value": "未来图像 H_f × W_f", "body": "未来监督图像的像素宽度。它与当前观测宽度 W 分别标记。", "note": "仅训练使用，压缩后对应潜空间宽度 w_f。"}, "t_f": {"group": 4, "kind": "符号变量", "label": "潜空间时间长度", "value": "T_f → t_f", "body": "视频编码后保留的时间位置数。具体压缩比例取决于 VAE。", "note": "仅参与训练期的视频去噪，推理可跳过。"}, "h_f": {"group": 4, "kind": "符号变量", "label": "潜空间高度", "value": "H_f → h_f", "body": "视频 VAE 编码后每个视角的纵向网格数，展平时并入序列轴。", "note": "仅训练使用，实际下采样倍率未假定。"}, "w_f": {"group": 4, "kind": "符号变量", "label": "潜空间宽度", "value": "W_f → w_f", "body": "视频 VAE 编码后每个视角的横向网格数，与高度相乘得到空间位置数。", "note": "仅训练使用，实际下采样倍率未假定。"}, "c_vae": {"group": 4, "kind": "符号变量", "label": "潜变量通道数", "value": "每个潜位置有 c_vae 个分量", "body": "冻结视频 VAE 对每个时空位置输出的通道数。潜变量再投影到 D_gen 维。", "note": "视频速度场按相同通道数预测。部署时省去这条分支。"}, "S_vid": {"group": 4, "kind": "衍生张量", "label": "未来视频序列长度", "value": "S_vid = t_f × N_cam × h_f × w_f", "body": "按一个潜空间位置对应一个 Token 估算。若再做时空分块，需要重新计数。", "note": "训练与动作联合建模，推理令 S_vid = 0，省去全部视频查询。"}, "Q_gen": {"group": 4, "kind": "衍生张量", "label": "生成专家的注意力查询", "value": "[B, H_q′, T + S_vid, 128]", "body": "动作与视频查询读取共享主干 KV 和生成专家自己的 KV。掩码让动作不依赖未来视频。", "note": "推理只保留 [B, H_q′, T, 128]。头维按与基座直接对齐示意。"}, "H_q'": {"group": 4, "kind": "符号变量", "label": "生成专家查询头数", "value": "Q_gen 的第 2 个轴", "body": "生成专家并行查询上下文的头数。符号上的撇号用于和主干 H_q 区分。", "note": "推理裁剪序列长度，查询头数仍用同一个符号表示。"}, "v_a": {"group": 4, "kind": "衍生张量", "label": "动作速度场", "value": "v_a  [B, T, d]", "body": "模型估计流匹配路径上动作状态的变化方向。该速度指生成过程中的导数。", "note": "训练拟合目标速度场，推理用它进行 ODE 积分。"}, "a'": {"group": 4, "kind": "衍生张量", "label": "最终连续动作块", "value": "a′  [B, T, d]", "body": "对动作速度场积分得到的控制序列，每步含 d 个控制量。", "note": "推理时按最新上下文持续生成动作块，可驱动机械臂、夹爪或底盘。"}, "v_z": {"group": 4, "kind": "衍生张量", "label": "视频潜空间速度场", "value": "v_z  [B, S_vid, c_vae]", "body": "预测未来视频潜变量在生成路径上的变化方向，用于监督对场景动态的学习。", "note": "仅训练使用。动作查询不读取未来视频，因此推理可跳过。"}, "+4 s": {"group": 4, "kind": "实证参数", "label": "未来画面示例", "value": "当前观测后 4 秒", "body": "官网示例展示这个时点的未来画面。模型的固定预测长度不能从单个示例确定。", "note": "视频提供训练监督，执行动作时无需合成该帧。"}, "S_val": {"group": 5, "kind": "符号变量", "label": "价值查询长度", "value": "价值输入 [B, S_val, D_val]", "body": "价值专家为状态或状态与动作组合构造的查询位置数，具体布局未假定。", "note": "训练时查询主干缓存，推理时关闭价值专家。"}, "D_val": {"group": 5, "kind": "符号变量", "label": "价值专家隐藏宽度", "value": "单个查询有 D_val 个分量", "body": "每个价值查询位置的特征维数，独立于主干与生成专家的宽度。", "note": "仅训练使用，图中保留符号。"}, "V(s)": {"group": 5, "kind": "衍生张量", "label": "状态价值分布", "value": "分桶示意 [B, K_bins]", "body": "给定状态 s，估计沿参考策略继续行动可获得的回报分布。", "note": "与 Q 联合训练，辅助评估动作的相对好坏。推理时关闭。"}, "Q(s,a)": {"group": 5, "kind": "衍生张量", "label": "动作价值分布", "value": "分桶示意 [B, K_bins]", "body": "给定状态 s 和候选动作块 a，估计执行该动作后的回报分布。", "note": "用于训练期计算动作的优势分位数。推理无需运行价值专家。"}, "K_bins": {"group": 5, "kind": "符号变量", "label": "回报分桶数", "value": "每个分布 K_bins 个类别", "body": "按离散分桶表示回报分布时，最后一维为桶数。实际分布参数化和桶数需实现确认。", "note": "价值分支仅参与训练，部署不保留该输出。"}, "Advantage q": {"group": 5, "kind": "衍生张量", "label": "优势分位数", "value": "q ∈ [0, 1]，形状 [B, 1]", "body": "衡量给定状态下动作相对其他选择的优劣。越接近 1，表示相对表现越好。", "note": "训练时在线计算并作为策略条件。推理可指定条件，无需现场运行价值专家。"}}, "stages": {"11": {"group": 1, "column": 1, "label": "采样多视角视频", "body": "每个样本取连续六个采样时点。各视角的 RGB 图像按时间、相机和像素轴组织。", "keys": ["B", "6", "N_cam", "H", "W", "3"], "value": "[B, 6, N_cam, H, W, 3]"}, "12": {"group": 1, "column": 2, "label": "视觉图块编码", "body": "将每幅对齐图像切为 16 × 16 的图块。ViT 编码后，把时间、视角和图块索引合并为一个序列轴。", "keys": ["16×16", "B", "6", "N_cam", "N_p", "D_vit"], "value": "[B, 6·N_cam·N_p, D_vit]"}, "13": {"group": 1, "column": 3, "label": "对齐主干宽度", "body": "视觉特征经过对齐投影，每个位置得到 4096 维向量。若有图块合并，最终长度按 N_v 计算。", "keys": ["N_p", "H", "16×16", "W", "B", "S_vis", "D_vlm"], "value": "[B, S_vis, 4096]"}, "14": {"group": 1, "column": 4, "label": "计算视觉序列长度", "body": "等长示例中，六帧依次贡献 N_cam × N_v 个位置。可变长度打包时改为逐帧逐视角求和。", "keys": ["S_vis", "6", "N_cam", "N_v"], "value": "S_vis = 6·N_cam·N_v"}, "21": {"group": 2, "column": 1, "label": "文本与动作编码", "body": "把任务条件和输出目标分别编码为整数 ID。离散动作是训练监督的一部分。", "keys": ["B", "S_pre", "S_out"], "value": "[B, S_pre] + [B, S_out]"}, "22": {"group": 2, "column": 2, "label": "查表获得词嵌入", "body": "用每个 ID 查嵌入表，两个序列的长度分别保持不变，末尾都增加一个隐藏维。", "keys": ["B", "S_pre", "D_vlm", "S_out"], "value": "[B,S_pre,4096] / [B,S_out,4096]"}, "23": {"group": 2, "column": 3, "label": "拼接主干上下文", "body": "拼接前缀、视觉与输出位置，隐藏宽度不变。训练时使用因果掩码，解码时逐步追加可用位置。", "keys": ["S_ctx", "S_pre", "S_vis", "S_out", "B", "D_vlm"], "value": "[B, S_ctx, 4096]"}, "24": {"group": 2, "column": 4, "label": "计算词表分数", "body": "选取输出位置的隐藏向量，映射到假设沿用的基座词表。最后一维给出每个候选 Token 的未归一化分数。", "keys": ["L", "B", "S_out", "V"], "value": "[B, S_out, 151936]"}, "31": {"group": 3, "column": 1, "label": "逐层读取上下文", "body": "每层接收主干隐藏向量，分别投影到查询、键和值。图中显示完整上下文，解码可只处理新位置。", "keys": ["K / V", "B", "S_ctx", "D_vlm"], "value": "[B, S_ctx, 4096]"}, "32": {"group": 3, "column": 2, "label": "投影为键与值", "body": "将每个位置的特征映射为 8 个键头和 8 个值头，每头 128 维。两个张量的形状相同。", "keys": ["GQA 4:1", "K / V", "B", "H_kv", "S_ctx", "d_h"], "value": "[B, 8, S_ctx, 128]"}, "33": {"group": 3, "column": 3, "label": "汇总共享缓存", "body": "逻辑上沿层和键值两个轴堆叠。各层的 K 和 V 供专家读取，训练时专家梯度不回传至主干。", "keys": ["L", "K / V", "2", "B", "H_kv", "S_ctx", "d_h"], "value": "[36, 2, B, 8, S_ctx, 128]"}, "34": {"group": 3, "column": 4, "label": "更新六帧窗口", "body": "推理时每秒淘汰最早的多视角观测，再写入一帧。等长时仅替换视觉部分的六分之一。", "keys": ["1/6", "N_cam", "N_v"], "value": "ΔS = N_cam × N_v / 帧"}, "41": {"group": 4, "column": 1, "label": "构造动作流状态", "body": "取 T 步动作和噪声，在时间 τ 构造加噪状态。每个样本的时间条件按标量示意。", "keys": ["a_τ", "B", "T", "d", "τ", "1"], "value": "a_τ [B, T, d]   τ [B, 1]"}, "42": {"group": 4, "column": 2, "label": "连续动作投影", "body": "把每一步的 d 个控制量投影到生成专家宽度，再用时间条件调制归一化层。动作步数保持不变。", "keys": ["B", "T", "D_gen"], "value": "[B, T, D_gen]"}, "44": {"group": 4, "column": 4, "label": "积分生成控制序列", "body": "从噪声出发，根据速度场逐步更新动作状态。积分完成后得到可执行的连续动作块。", "keys": ["v_a", "B", "T", "d", "a'"], "value": "a′ [B, T, d]"}, "41v": {"group": 4, "column": 1, "label": "取得未来监督帧", "body": "训练时按视角收集未来图像，组成视频编码器的输入。+4 秒只是示例时点。", "keys": ["+4 s", "B", "T_f", "N_cam", "H_f", "W_f", "3"], "value": "[B, T_f, N_cam, H_f, W_f, 3]"}, "42v": {"group": 4, "column": 2, "label": "压缩未来视频", "body": "冻结的 Video VAE 把时间与空间压缩成潜网格，每个位置含 c_vae 个通道。推理跳过。", "keys": ["B", "t_f", "N_cam", "h_f", "w_f", "c_vae"], "value": "[B, t_f, N_cam, h_f, w_f, c_vae]"}, "42p": {"group": 4, "column": 2, "label": "展平与加噪投影", "body": "把时间、视角和空间网格合并为 S_vid 个位置。对潜变量加噪并投影至动作分支相同的宽度。", "keys": ["B", "t_f", "N_cam", "h_f", "w_f", "c_vae", "S_vid", "D_gen"], "value": "[B, S_vid, D_gen]"}, "43": {"group": 4, "column": 3, "label": "推理期动作查询", "body": "从动作嵌入生成多头查询。动作不依赖未来视频，推理序列只保留 T 个位置。", "keys": ["Q_gen", "B", "H_q'", "T", "d_h"], "value": "[B, H_q′, T, 128]"}, "43v": {"group": 4, "column": 3, "label": "训练期联合查询", "body": "动作和视频查询拼接后读取主干及本专家的键值。视频可访问动作，动作不能访问未来视频。", "keys": ["Q_gen", "B", "H_q'", "T", "S_vid", "d_h", "K / V", "S_ctx"], "value": "[B, H_q′, T+S_vid, 128]"}, "44v": {"group": 4, "column": 4, "label": "预测视频速度场", "body": "训练时把视频位置映射回潜空间通道，学习场景如何演化。部署时省去整个视频预测过程。", "keys": ["v_z", "B", "S_vid", "c_vae"], "value": "v_z [B, S_vid, c_vae]"}, "51": {"group": 5, "column": 1, "label": "构造价值查询", "body": "训练时，状态与动作条件形成价值专家的查询序列。长度和宽度均用符号表示。", "keys": ["B", "S_val", "D_val"], "value": "[B, S_val, D_val]"}, "52": {"group": 5, "column": 2, "label": "复用主干缓存", "body": "价值专家单向读取主干各层可见的键值。图中列出可共享的缓存形状，实际读取按层执行。", "keys": ["K / V", "L", "2", "B", "H_kv", "S_ctx", "d_h"], "value": "[36, 2, B, 8, S_ctx, 128]"}, "53": {"group": 5, "column": 3, "label": "估计两种价值分布", "body": "按分桶表示示意，状态价值和动作价值分别输出一组回报分数。推理时无需计算。", "keys": ["V(s)", "Q(s,a)", "B", "K_bins"], "value": "[B, K_bins]"}, "54": {"group": 5, "column": 4, "label": "反馈优势分位数", "body": "训练时根据价值估计计算每个样本的相对优势，作为策略条件。部署时可指定目标分位数。", "keys": ["Advantage q", "B", "1"], "value": "Advantage q [B, 1]"}}, "lanes": ["全局与基座", "01　多视角图像", "02　文本与动作 ID", "03　滚动 KV 缓存", "04　动作与视频生成", "05　价值与优势条件"]}</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), svg=document.querySelector('svg');
+const tokens=Array.from(svg.querySelectorAll('.var-tok'));
+if(new URLSearchParams(location.search).get('static')==='1'){
+  // Recreate the original text runs, including kerning across token boundaries.
+  for(const el of svg.querySelectorAll('text')) el.textContent=el.textContent;
+  return;
+}
+const {terms,stages,lanes}=JSON.parse($('tensor-data').textContent);
+const tools=$('tools'),tip=$('tip'),drawer=$('drawer'),list=$('list'),search=$('search');
+// Chrome may round glyph advances at tspan boundaries. Paint each label in
+// one run while leaving its semantic spans in place for selection and hit testing.
+for(const run of new Set(tokens.map(t=>t.parentElement))){
+  const ink=run.cloneNode(false);
+  ink.removeAttribute('data-stage');
+  ink.setAttribute('aria-hidden','true');
+  ink.style.cssText='pointer-events:none;user-select:none';
+  ink.textContent=run.textContent;
+  run.before(ink);
+  run.setAttribute('fill','transparent');
+}
+const marks=document.createElementNS(svg.namespaceURI,'g');
+marks.id='marks'; marks.style.pointerEvents='none'; svg.append(marks);
+document.body.classList.add('live');
+let selected=null, pinned=false, visibleTop=0, visibleEnd=Infinity;
+function clear(){
+  selected=null; pinned=false; tip.hidden=true; tip.classList.remove('pinned');
+  marks.replaceChildren();
+  document.querySelectorAll('.active,.stage-on').forEach(n=>n.classList.remove('active','stage-on'));
+}
+function highlight(key,stage){
+  if(stage){
+    for(const el of svg.querySelectorAll('rect[data-stage]'))
+      el.classList.toggle('stage-on',el.dataset.stage===key);
+    return;
+  }
+  for(const n of tokens){
+    if(n.dataset.var!==key) continue;
+    n.classList.add('active');
+    const b=n.getBBox(),m=document.createElementNS(svg.namespaceURI,'rect');
+    for(const [a,v] of Object.entries({x:b.x-2,y:b.y-1,width:b.width+4,height:b.height+2,rx:4,fill:'#f9c43d',opacity:0.29}))
+      m.setAttribute(a,v);
+    const underline=m.cloneNode(false);
+    underline.setAttribute('y',b.y+b.height-1);
+    underline.setAttribute('height',1.7);
+    underline.setAttribute('opacity',1);
+    underline.setAttribute('fill','#eea81d');
+    marks.append(m,underline);
+  }
+  for(const n of list.querySelectorAll('.entry')) n.classList.toggle('active',n.dataset.var===key);
+}
+function place(){
+  if(!selected) return;
+  const b=selected.getBoundingClientRect(), x=(b.left+b.right)/2;
+  const top=Math.min(visibleTop+9,innerHeight-10), end=Math.min(innerHeight,visibleEnd)-9;
+  tip.style.maxHeight=Math.max(1,end-top)+'px';
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  let left=x+16, y=b.bottom+12;
+  if(selected.closest('#drawer')){
+    left=drawer.getBoundingClientRect().left-w-10; y=b.top-h/2+16;
+    if(left<9) y=b.top>innerHeight/2 ? b.top-h-8 : b.bottom+8;
+  }else{
+    if(left+w>innerWidth-10) left=x-w-16;
+    if(y+h>end) y=b.top-h-12;
+    if(y<top && b.bottom+12+h>end) y=b.top-h/2;
+  }
+  tip.style.left=Math.max(9,Math.min(innerWidth-w-9,left))+'px';
+  tip.style.top=Math.max(top,Math.min(end-h,y))+'px';
+}
+function layout(){
+  const u=Math.min(innerWidth/1600,innerHeight/960);
+  tools.style.left=((innerWidth-1600*u)/2+1260*u)+'px';
+  tools.style.top=Math.max(tools.offsetHeight/2+2,(innerHeight-960*u)/2+34*u)+'px';
+  drawer.style.top=(visibleTop+9)+'px';
+  drawer.style.bottom=(Math.max(0,innerHeight-visibleEnd)+9)+'px';
+  place();
+}
+function show(el,lock=false){
+  if(!el){clear();return}
+  if(el===selected && pinned===lock) return;
+  clear();selected=el;pinned=lock;
+  const stage=!!el.dataset.stage,key=stage?el.dataset.stage:el.dataset.var;
+  const info=stage?stages[key]:terms[key];
+  $('symbol').textContent=stage?info.label:key;
+  const badge=$('badge');
+  badge.textContent=badge.dataset.kind=stage?'张量转换':info.kind;
+  $('scope').textContent=lanes[info.group]+'  /  '+(stage?'阶段 '+info.column+' · '+['输入','编码与投影','内部张量','输出与更新'][info.column-1]:info.label);
+  $('formula').textContent=info.value;
+  $('meaning').textContent=info.body;
+  $('note').textContent=stage?'涉及变量　'+info.keys.join('  ·  '):info.note;
+  $('hint').textContent=lock?'已固定　·　按 Esc 或点击空白解除':'点击固定　·　按 Esc 关闭';
+  $('unpin').hidden=!lock; tip.classList.toggle('pinned',lock);
+  tip.hidden=false;tip.scrollTop=0;highlight(key,stage);place();
+}
+function hit(target){return target.closest('.var-tok,.entry,[data-stage]')}
+document.addEventListener('pointerover',e=>{
+  if(!pinned && e.pointerType!=='touch') show(hit(e.target));
+});
+document.documentElement.addEventListener('pointerleave',()=>{if(!pinned)clear()});
+document.addEventListener('click',e=>{
+  if(e.target.closest('#tip,#tools,#close'))return;
+  const el=hit(e.target);
+  if(!el || (pinned && selected===el))clear();else show(el,true);
+});
+function filter(){
+  clear();list.replaceChildren();
+  const norm=s=>s.toLowerCase().replace(/[′’]/g,"'").replace(/[,\s]/g,'');
+  const typed=search.value.trim().replace(/[′’]/g,"'");
+  const exact=Object.hasOwn(terms,typed);
+  const q=norm(typed);let total=0;
+  lanes.forEach((name,i)=>{
+    const rows=Object.entries(terms).filter(([key,v])=>v.group===i &&
+      (exact ? key===typed : norm([key,v.label,v.value,v.kind,name].join(' ')).includes(q)));
+    if(!rows.length)return;
+    const h=document.createElement('h3');h.textContent=name+'　'+rows.length;list.append(h);
+    for(const [key,v] of rows){
+      const btn=document.createElement('button');btn.className='entry';btn.dataset.var=key;
+      const sym=document.createElement('b'),label=document.createElement('span');
+      sym.className='mono';sym.textContent=key;label.textContent=v.label;
+      btn.append(sym,label);list.append(btn);total++;
+    }
+  });
+  list.scrollTop=0;
+  $('matches').textContent=total?'共 '+total+' 项　·　悬停联动图中位置，点击固定':'没有匹配项，请尝试其他名称';
+}
+function toggleDrawer(open){
+  clear();drawer.hidden=!open;$('open').setAttribute('aria-expanded',String(open));
+  if(open){search.value='';filter();search.focus({preventScroll:true})}
+  else $('open').focus({preventScroll:true});
+}
+$('open').onclick=()=>toggleDrawer(drawer.hidden);
+$('close').onclick=()=>toggleDrawer(false);
+$('unpin').onclick=clear;search.oninput=filter;
+list.addEventListener('focusin',e=>{if(!pinned&&e.target.matches('.entry'))show(e.target)});
+list.onscroll=()=>{if(!pinned)clear()};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(selected)clear();else if(!drawer.hidden)toggleDrawer(false)}
+});
+window.addEventListener('resize',layout);
+// When only part of the iframe is on screen, constrain the cards to that slice.
+if(parent!==window){
+  window.addEventListener('message',e=>{
+    if(e.source!==parent)return;
+    if(e.data?.type==='tensor-dismiss'){clear();return}
+    if(e.data?.type!=='tensor-view')return;
+    const {top,end}=e.data;
+    if(!Number.isFinite(top)||!Number.isFinite(end)||end<=top)return;
+    visibleTop=Math.max(0,top);visibleEnd=end;layout();
+  });
+  parent.postMessage({type:'tensor-ready'},'*');
+}
+tools.hidden=false;layout();
+})();
+</script></body></html>
